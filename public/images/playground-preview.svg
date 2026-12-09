@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" width="960" height="600">
+  <rect width="960" height="600" fill="#111111" />
+  <g>
+    <rect x="40" y="40" width="160" height="160" fill="#E9E9E6" />
+    <circle cx="300" cy="120" r="80" fill="#3B66F5" />
+    <polygon points="400,200 480,40 560,200" fill="#D97736" />
+    <rect x="580" y="40" width="160" height="160" rx="80" fill="#2E9168" />
+    <rect x="760" y="40" width="160" height="160" fill="#C84B31" />
+    <circle cx="120" cy="300" r="80" fill="#D97736" />
+    <rect x="220" y="220" width="160" height="160" fill="#E9E9E6" />
+    <circle cx="480" cy="300" r="80" fill="#111111" stroke="#E9E9E6" stroke-width="6" />
+    <polygon points="580,380 660,220 740,380" fill="#3B66F5" />
+    <rect x="760" y="220" width="160" height="160" fill="#E9E9E6" />
+    <polygon points="40,560 120,400 200,560" fill="#2E9168" />
+    <rect x="220" y="400" width="160" height="160" rx="80" fill="#C84B31" />
+    <rect x="400" y="400" width="160" height="160" fill="#3B66F5" />
+    <circle cx="660" cy="480" r="80" fill="#E9E9E6" />
+    <polygon points="760,560 840,400 920,560" fill="#D97736" />
+  </g>
+</svg>
