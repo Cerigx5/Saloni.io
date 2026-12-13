@@ -1865,8 +1865,39 @@ html.still .statement .w {
 /* ==========================================================================
    Footer Pool (#contact)
    ========================================================================== */
-.foot-pool {
-  border-top: 1px solid var(--line);
+.foot-pool,
+.cs-page.cs-dark .foot-pool,
+html.work-route .foot-pool {
+  border-top: 1px solid rgba(17, 17, 17, 0.2);
+  background: #E9E9E6;
+  color: #2A2A27;
+  --bg: #E9E9E6;
+  --bg-2: #DFDFDA;
+  --ink: #111111;
+  --text: #2A2A27;
+  --muted: #454540;
+  --line: rgba(17, 17, 17, 0.22);
+  --line-strong: rgba(17, 17, 17, 0.38);
+}
+
+.cs-page.cs-dark .foot-pool .pill {
+  color: #111111;
+  border-color: rgba(17, 17, 17, 0.38);
+}
+
+.cs-page.cs-dark .foot-pool .pill::before {
+  background: #111111;
+}
+
+.cs-page.cs-dark .foot-pool .pill:hover {
+  color: #E9E9E6;
+  border-color: #111111;
+}
+
+.cs-page.cs-dark .foot-pool .pool-meta-left,
+.cs-page.cs-dark .foot-pool .hint,
+.cs-page.cs-dark .foot-pool .scroll-cue {
+  color: #3D3D38;
 }
 
 .foot-top {
@@ -1905,7 +1936,7 @@ html.still .statement .w {
 }
 
 .ft-wrap {
-  color: #42423E;
+  color: #111111;
   font-size: clamp(48px, 10.2vw, 168px);
   font-weight: 600;
   line-height: 0.9;
@@ -1949,6 +1980,12 @@ html.still .statement .w {
   width: min(100%, 560px);
   display: flex;
   flex-direction: column;
+  padding: 12px 22px 6px;
+  border-radius: 10px;
+  background: rgba(233, 233, 230, 0.78);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(17, 17, 17, 0.12);
 }
 
 .reach-row {
@@ -2012,13 +2049,13 @@ html.still .statement .w {
    Case Study Subpage (/work/:slug)
    ========================================================================== */
 .cs-page {
-  padding-bottom: clamp(48px, 8vh, 96px);
+  padding-bottom: 0;
 }
 
 .cs-container {
   max-width: calc(var(--max) + var(--gut) * 2);
   margin: 0 auto;
-  padding: 0 var(--gut);
+  padding: 0 var(--gut) clamp(48px, 8vh, 88px);
 }
 
 .cs-hero {
