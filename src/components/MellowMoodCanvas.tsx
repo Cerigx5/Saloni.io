@@ -16,7 +16,7 @@ export const MELLOW_MOOD_PRESETS: MellowMoodPreset[] = [
     promptSample: '“rainy night, something warm and slow”',
     energy: 0.34,
     tone: 0.58,
-    palette: ['250,36,60', '235,112,96', '160,82,190'],
+    palette: ['225,30,48', '175,20,36', '245,180,175'],
   },
   {
     id: 'chill',
@@ -24,7 +24,7 @@ export const MELLOW_MOOD_PRESETS: MellowMoodPreset[] = [
     promptSample: '“unwind after a long day, no loud beats”',
     energy: 0.22,
     tone: 0.42,
-    palette: ['82,148,255', '64,212,188', '132,118,235'],
+    palette: ['212,38,58', '145,28,46', '225,195,195'],
   },
   {
     id: 'nostalgic',
@@ -32,7 +32,7 @@ export const MELLOW_MOOD_PRESETS: MellowMoodPreset[] = [
     promptSample: '“purane bollywood retro classics”',
     energy: 0.46,
     tone: 0.36,
-    palette: ['224,148,84', '168,108,224', '246,204,152'],
+    palette: ['218,48,42', '165,42,32', '244,210,176'],
   },
   {
     id: 'happy',
@@ -40,7 +40,7 @@ export const MELLOW_MOOD_PRESETS: MellowMoodPreset[] = [
     promptSample: '“cheer me up, nothing sad”',
     energy: 0.78,
     tone: 0.82,
-    palette: ['252,172,64', '250,82,98', '255,222,138'],
+    palette: ['244,44,62', '235,88,68', '255,224,205'],
   },
 ];
 
@@ -56,7 +56,7 @@ interface MellowMoodCanvasProps {
 
 function parseRgb(rgb: string): [number, number, number] {
   const parts = rgb.split(',').map((n) => parseFloat(n.trim()) || 0);
-  return [parts[0] ?? 250, parts[1] ?? 36, parts[2] ?? 60];
+  return [parts[0] ?? 225, parts[1] ?? 30, parts[2] ?? 48];
 }
 
 function rgbStr(c: number[], alpha = 1): string {
@@ -64,9 +64,10 @@ function rgbStr(c: number[], alpha = 1): string {
 }
 
 /**
- * Mellow — Interactive Reel-to-Reel Music Recorder & Live Audio Spectrum Canvas
- * Renders twin spinning tape reels, magnetic tape path across guide rollers & playhead,
- * and a rhythmic multi-band equalizer + waveform driven by Energy x Tone.
+ * Mellow — Vintage Red & Black Vinyl Record Player Canvas
+ * Renders a spinning black vinyl disc with microgrooves, rotating gloss sheen,
+ * crimson-red vintage label, platter strobe rim, articulated tonearm + ruby stylus,
+ * and a minimalist VU rhythm bar synced to Energy x Tone.
  */
 export const MellowMoodCanvas: React.FC<MellowMoodCanvasProps> = ({
   moodId = 'romantic',
@@ -125,13 +126,13 @@ export const MellowMoodCanvas: React.FC<MellowMoodCanvasProps> = ({
     if (!ctx) return;
 
     let width = 600;
-    let height = 400;
+    let height = 450;
 
     const resize = () => {
       const rect = canvas.getBoundingClientRect();
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       width = Math.max(200, rect.width);
-      height = Math.max(160, rect.height);
+      height = Math.max(180, rect.height);
       const pw = Math.floor(width * dpr);
       const ph = Math.floor(height * dpr);
       if (canvas.width !== pw || canvas.height !== ph) {
@@ -155,103 +156,11 @@ export const MellowMoodCanvas: React.FC<MellowMoodCanvasProps> = ({
     };
     window.addEventListener('pointermove', onPointerMove, { passive: true });
 
-    const BAR_COUNT = 36;
+    const BAR_COUNT = 28;
     const barSmoothed = new Float32Array(BAR_COUNT);
     let angle = 0;
-    let tapeOffset = 0;
     let lastTime = performance.now();
     let raf = 0;
-
-    const drawReel = (
-      cx: number,
-      cy: number,
-      radius: number,
-      rot: number,
-      tapeFillRatio: number,
-      col0: number[],
-      col1: number[],
-      alphaScale: number
-    ) => {
-      ctx.save();
-      ctx.translate(cx, cy);
-
-      // Soft aura behind reel
-      const glow = ctx.createRadialGradient(0, 0, radius * 0.15, 0, 0, radius * 1.35);
-      glow.addColorStop(0, rgbStr(col0, 0.16 * alphaScale));
-      glow.addColorStop(1, rgbStr(col0, 0));
-      ctx.fillStyle = glow;
-      ctx.beginPath();
-      ctx.arc(0, 0, radius * 1.35, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Magnetic tape spool pack (subtle concentric grooves)
-      const packR = radius * (0.48 + 0.34 * tapeFillRatio);
-      ctx.fillStyle = `rgba(14, 17, 26, ${0.9 * alphaScale})`;
-      ctx.beginPath();
-      ctx.arc(0, 0, packR, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.strokeStyle = rgbStr(col1, 0.16 * alphaScale);
-      ctx.lineWidth = 1;
-      for (let r = radius * 0.42; r < packR; r += 6) {
-        ctx.beginPath();
-        ctx.arc(0, 0, r, 0, Math.PI * 2);
-        ctx.stroke();
-      }
-
-      // Outer machined flange rim
-      ctx.strokeStyle = `rgba(244, 246, 250, ${0.32 * alphaScale})`;
-      ctx.lineWidth = 1.4;
-      ctx.beginPath();
-      ctx.arc(0, 0, radius, 0, Math.PI * 2);
-      ctx.stroke();
-
-      ctx.strokeStyle = `rgba(244, 246, 250, ${0.12 * alphaScale})`;
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.arc(0, 0, radius * 0.91, 0, Math.PI * 2);
-      ctx.stroke();
-
-      // Rotating 3-window metallic reel spokes
-      ctx.rotate(rot);
-      for (let i = 0; i < 3; i++) {
-        const a0 = (i * Math.PI * 2) / 3;
-        const a1 = a0 + 0.56;
-        ctx.strokeStyle = `rgba(244, 246, 250, ${0.34 * alphaScale})`;
-        ctx.lineWidth = 1.25;
-        ctx.beginPath();
-        ctx.arc(0, 0, radius * 0.78, a0, a1);
-        ctx.arc(0, 0, radius * 0.36, a1, a0, true);
-        ctx.closePath();
-        ctx.stroke();
-
-        // Radial index tick
-        ctx.beginPath();
-        ctx.moveTo(Math.cos(a0 - 0.25) * radius * 0.86, Math.sin(a0 - 0.25) * radius * 0.86);
-        ctx.lineTo(Math.cos(a0 - 0.25) * radius * 0.96, Math.sin(a0 - 0.25) * radius * 0.96);
-        ctx.strokeStyle = rgbStr(col0, 0.55 * alphaScale);
-        ctx.stroke();
-      }
-
-      // Center NAB hub & spindle lock
-      ctx.fillStyle = `rgba(244, 246, 250, ${0.14 * alphaScale})`;
-      ctx.beginPath();
-      ctx.arc(0, 0, radius * 0.24, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.strokeStyle = `rgba(244, 246, 250, ${0.5 * alphaScale})`;
-      ctx.lineWidth = 1.3;
-      ctx.beginPath();
-      ctx.arc(0, 0, radius * 0.24, 0, Math.PI * 2);
-      ctx.stroke();
-
-      ctx.fillStyle = rgbStr(col0, 0.85 * alphaScale);
-      ctx.beginPath();
-      ctx.arc(0, 0, Math.max(3, radius * 0.065), 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.restore();
-    };
 
     const frame = (now: number) => {
       raf = requestAnimationFrame(frame);
@@ -271,202 +180,331 @@ export const MellowMoodCanvas: React.FC<MellowMoodCanvasProps> = ({
         }
       }
 
-      const speed = 0.55 + st.curEnergy * 2.15 + st.pulse * 1.4;
-      angle += dt * speed;
-      tapeOffset = (tapeOffset + dt * speed * 22) % 24;
+      // 33⅓ RPM feel scaled smoothly by energy
+      const rpmSpeed = 0.75 + st.curEnergy * 1.65 + st.pulse * 1.1;
+      angle += dt * rpmSpeed;
 
-      const col0 = st.curCol[0];
-      const col1 = st.curCol[1];
-      const col2 = st.curCol[2];
-      const alphaScale = ambient ? 0.72 : 0.96;
+      const redMain = st.curCol[0];
+      const redDeep = st.curCol[1];
+      const highlightCol = st.curCol[2];
+      const alphaScale = ambient ? 0.78 : 1.0;
 
-      // Obsidian #05070C base
+      // Obsidian #05070C background
       ctx.fillStyle = '#05070C';
       ctx.fillRect(0, 0, width, height);
 
-      // Anchor deck cleanly on right in ambient stage so left editorial copy reads cleanly
-      const deckCx = ambient ? width * 0.70 : width * 0.50;
-      const deckCy = ambient ? height * 0.43 : height * 0.41;
-      const deckSpan = ambient ? Math.min(width * 0.54, height * 0.80) : Math.min(width * 0.86, height * 0.72);
+      // Anchor turntable to right in ambient stage so left text stays completely clear
+      const discR = ambient
+        ? Math.min(width * 0.25, height * 0.34)
+        : Math.min(width * 0.285, height * 0.31);
+      const cx = ambient ? width * 0.69 : width * 0.45;
+      const cy = ambient ? height * 0.47 : height * 0.50;
 
-      // Soft ambient backdrop aura behind recorder
-      const bgGlow = ctx.createRadialGradient(deckCx, deckCy, 10, deckCx, deckCy, deckSpan * 0.95);
-      bgGlow.addColorStop(0, rgbStr(col0, (0.18 + st.curEnergy * 0.08 + st.pulse * 0.14) * alphaScale));
-      bgGlow.addColorStop(0.55, rgbStr(col2, 0.07 * alphaScale));
-      bgGlow.addColorStop(1, 'rgba(5, 7, 12, 0)');
-      ctx.fillStyle = bgGlow;
+      // Warm crimson halo beneath the vinyl platter
+      const halo = ctx.createRadialGradient(cx, cy, discR * 0.2, cx, cy, discR * 1.65);
+      halo.addColorStop(0, rgbStr(redMain, (0.24 + st.curEnergy * 0.1 + st.pulse * 0.18) * alphaScale));
+      halo.addColorStop(0.55, rgbStr(redDeep, 0.09 * alphaScale));
+      halo.addColorStop(1, 'rgba(5, 7, 12, 0)');
+      ctx.fillStyle = halo;
       ctx.fillRect(0, 0, width, height);
 
-      // Subtle architectural deck plate frame
-      const plateW = deckSpan * 1.06;
-      const plateH = deckSpan * 0.78;
-      const plateX = deckCx - plateW * 0.5;
-      const plateY = deckCy - plateH * 0.48;
+      // Subtle turntable plinth outline in non-ambient studio view
+      if (!ambient) {
+        const padW = Math.min(width - 28, discR * 2.72);
+        const padH = Math.min(height - 24, discR * 2.38);
+        const px = width * 0.5 - padW * 0.5;
+        const py = height * 0.48 - padH * 0.5;
+        ctx.strokeStyle = 'rgba(244, 246, 250, 0.1)';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(px, py, padW, padH);
+      }
 
-      ctx.strokeStyle = `rgba(244, 246, 250, ${0.12 * alphaScale})`;
-      ctx.lineWidth = 1;
-      ctx.strokeRect(plateX, plateY, plateW, plateH);
-
-      // Tape Reel Geometry (spaced below header strip)
-      const reelR = Math.max(30, deckSpan * 0.205);
-      const leftReelX = deckCx - deckSpan * 0.265;
-      const rightReelX = deckCx + deckSpan * 0.265;
-      const reelY = plateY + plateH * 0.44;
-
-      // Subtle breathing tape-pack transfer between left & right reels
-      const transfer = 0.5 + 0.22 * Math.sin(t * 0.25);
-      drawReel(leftReelX, reelY, reelR, angle, transfer, col0, col1, alphaScale);
-      drawReel(rightReelX, reelY, reelR, angle * 1.04 + 0.7, 1 - transfer * 0.45, col1, col2, alphaScale);
-
-      // Guide rollers & central Record / Play Head assembly
-      const headY = plateY + plateH * 0.76;
-      const leftGuideX = deckCx - deckSpan * 0.34;
-      const rightGuideX = deckCx + deckSpan * 0.34;
-      const capstanX = deckCx + deckSpan * 0.14;
-      const headX = deckCx;
-
-      // Magnetic tape ribbon path
+      // ------------------------------------------------------------------
+      // 1. Machined Platter Rim & Rotating Strobe Dots
+      // ------------------------------------------------------------------
+      const platterR = discR * 1.06;
       ctx.save();
-      ctx.strokeStyle = `rgba(244, 246, 250, ${0.38 * alphaScale})`;
-      ctx.lineWidth = 1.5;
+      ctx.translate(cx, cy);
+
+      ctx.fillStyle = '#0B0C10';
       ctx.beginPath();
-      ctx.moveTo(leftReelX - reelR * 0.62, reelY + reelR * 0.48);
-      ctx.lineTo(leftGuideX, headY - 4);
-      ctx.lineTo(headX, headY + 4);
-      ctx.lineTo(capstanX, headY + 2);
-      ctx.lineTo(rightGuideX, headY - 4);
-      ctx.lineTo(rightReelX + reelR * 0.62, reelY + reelR * 0.48);
+      ctx.arc(0, 0, platterR, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = `rgba(244, 246, 250, ${0.18 * alphaScale})`;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.arc(0, 0, platterR, 0, Math.PI * 2);
       ctx.stroke();
 
-      // Animated tape motion ticks along the magnetic tape
-      ctx.setLineDash([4, 14]);
-      ctx.lineDashOffset = -tapeOffset;
-      ctx.strokeStyle = rgbStr(col0, 0.75 * alphaScale);
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.moveTo(leftGuideX, headY - 4);
-      ctx.lineTo(headX, headY + 4);
-      ctx.lineTo(capstanX, headY + 2);
-      ctx.lineTo(rightGuideX, headY - 4);
-      ctx.stroke();
-      ctx.setLineDash([]);
+      // Strobe speed dots around platter rim
+      ctx.save();
+      ctx.rotate(angle);
+      const strobeCount = 48;
+      for (let i = 0; i < strobeCount; i++) {
+        const a = (i / strobeCount) * Math.PI * 2;
+        const dx = Math.cos(a) * (discR * 1.03);
+        const dy = Math.sin(a) * (discR * 1.03);
+        ctx.fillStyle =
+          i % 4 === 0
+            ? rgbStr(redMain, 0.55 * alphaScale)
+            : `rgba(244, 246, 250, ${0.22 * alphaScale})`;
+        ctx.beginPath();
+        ctx.arc(dx, dy, i % 4 === 0 ? 1.4 : 0.9, 0, Math.PI * 2);
+        ctx.fill();
+      }
       ctx.restore();
 
-      // Guide rollers
-      [
-        { x: leftGuideX, y: headY - 4, r: 6 },
-        { x: capstanX, y: headY + 2, r: 7 },
-        { x: rightGuideX, y: headY - 4, r: 6 },
-      ].forEach((g) => {
-        ctx.fillStyle = '#0B101C';
-        ctx.strokeStyle = `rgba(244, 246, 250, ${0.45 * alphaScale})`;
-        ctx.lineWidth = 1.2;
+      // ------------------------------------------------------------------
+      // 2. Vintage Black Vinyl Disc with Crimson Red Groove Highlights
+      // ------------------------------------------------------------------
+      const vinylGrad = ctx.createRadialGradient(0, 0, discR * 0.25, 0, 0, discR);
+      vinylGrad.addColorStop(0, '#101014');
+      vinylGrad.addColorStop(0.55, '#07070A');
+      vinylGrad.addColorStop(1, '#121218');
+      ctx.fillStyle = vinylGrad;
+      ctx.beginPath();
+      ctx.arc(0, 0, discR, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Subtle red-splatter / vintage crimson ring bands embedded in black vinyl
+      ctx.save();
+      ctx.rotate(angle * 0.95);
+      const trackRadii = [0.92, 0.80, 0.67, 0.54, 0.43];
+      trackRadii.forEach((ratio, idx) => {
+        const rTrack = discR * ratio;
+        ctx.strokeStyle = rgbStr(
+          idx % 2 === 0 ? redMain : redDeep,
+          (0.14 + 0.08 * st.curEnergy) * alphaScale
+        );
+        ctx.lineWidth = idx === 2 ? 2.2 : 1.2;
         ctx.beginPath();
-        ctx.arc(g.x, g.y, g.r, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.arc(0, 0, rTrack, 0, Math.PI * 2);
         ctx.stroke();
       });
 
-      // Central Play / Record Head + REC LED pulse
-      const recPulse = 0.55 + 0.45 * Math.sin(t * (2.5 + st.curEnergy * 3.5));
-      ctx.fillStyle = '#0F1524';
-      ctx.strokeStyle = `rgba(244, 246, 250, ${0.42 * alphaScale})`;
-      ctx.lineWidth = 1.2;
-      ctx.fillRect(headX - 18, headY - 11, 36, 18);
-      ctx.strokeRect(headX - 18, headY - 11, 36, 18);
+      // Fine concentric microgrooves
+      const grooveGap = Math.max(2.6, discR * 0.022);
+      for (let r = discR * 0.39; r < discR * 0.97; r += grooveGap) {
+        const isTrackGap = Math.abs(r - discR * 0.68) < 2.2 || Math.abs(r - discR * 0.84) < 2.0;
+        ctx.strokeStyle = isTrackGap
+          ? `rgba(244, 246, 250, ${0.14 * alphaScale})`
+          : `rgba(255, 255, 255, ${0.045 * alphaScale})`;
+        ctx.lineWidth = isTrackGap ? 1.1 : 0.7;
+        ctx.beginPath();
+        ctx.arc(0, 0, r, 0, Math.PI * 2);
+        ctx.stroke();
+      }
 
-      ctx.fillStyle = rgbStr(col0, (0.55 + 0.45 * recPulse) * alphaScale);
+      // Rotating anisotropic vinyl light sheen (dual glossy wedges)
+      const beatPulse = 0.7 + 0.3 * Math.sin(t * (2.5 + st.curEnergy * 3.5));
+      for (let w = 0; w < 2; w++) {
+        const baseA = w * Math.PI - 0.55;
+        const wedgeGrad = ctx.createRadialGradient(0, 0, discR * 0.36, 0, 0, discR * 0.98);
+        wedgeGrad.addColorStop(0, 'rgba(255, 255, 255, 0)');
+        wedgeGrad.addColorStop(0.5, rgbStr(highlightCol, 0.10 * beatPulse * alphaScale));
+        wedgeGrad.addColorStop(0.85, rgbStr(redMain, 0.12 * beatPulse * alphaScale));
+        wedgeGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+        ctx.fillStyle = wedgeGrad;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.arc(0, 0, discR * 0.98, baseA, baseA + 0.62);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+
+      // ------------------------------------------------------------------
+      // 3. Vintage Crimson Red Center Label + Typography + Spindle
+      // ------------------------------------------------------------------
+      const labelR = discR * 0.35;
+      ctx.save();
+      ctx.rotate(angle);
+
+      // Crimson red label disc
+      const labelGrad = ctx.createRadialGradient(-labelR * 0.2, -labelR * 0.2, 4, 0, 0, labelR);
+      labelGrad.addColorStop(0, rgbStr(redMain, 0.96 * alphaScale));
+      labelGrad.addColorStop(0.75, rgbStr(redDeep, 0.96 * alphaScale));
+      labelGrad.addColorStop(1, 'rgba(72, 8, 16, 0.98)');
+      ctx.fillStyle = labelGrad;
       ctx.beginPath();
-      ctx.arc(headX, headY - 2, 3.2, 0, Math.PI * 2);
+      ctx.arc(0, 0, labelR, 0, Math.PI * 2);
       ctx.fill();
 
-      // Live Multi-Band Equalizer Spectrum + Harmonic Waveform below the tape deck
-      const specW = plateW * 0.92;
-      const specX0 = deckCx - specW * 0.5;
-      const specBaseY = plateY + plateH + (ambient ? 44 : 38);
-      const maxBarH = Math.max(26, Math.min(72, height - specBaseY - 20));
-      const step = specW / BAR_COUNT;
-      const barW = Math.max(2, step * 0.52);
-
-      // Subtle baseline rule
-      ctx.strokeStyle = `rgba(244, 246, 250, ${0.16 * alphaScale})`;
+      // Crisp cream-paper hairline rings on label
+      ctx.strokeStyle = `rgba(248, 244, 236, ${0.55 * alphaScale})`;
       ctx.lineWidth = 1;
       ctx.beginPath();
-      ctx.moveTo(specX0, specBaseY);
-      ctx.lineTo(specX0 + specW, specBaseY);
+      ctx.arc(0, 0, labelR * 0.88, 0, Math.PI * 2);
       ctx.stroke();
 
-      const beat = Math.pow(0.5 + 0.5 * Math.sin(t * (2.2 + st.curEnergy * 4.2)), 2);
+      ctx.strokeStyle = `rgba(17, 17, 17, ${0.42 * alphaScale})`;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.arc(0, 0, labelR * 0.34, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Label text rotating with the record
+      ctx.fillStyle = `rgba(248, 244, 236, ${0.92 * alphaScale})`;
+      ctx.textAlign = 'center';
+      ctx.font = `600 ${Math.max(8, Math.round(labelR * 0.19))}px sans-serif`;
+      ctx.fillText('MELLOW', 0, -labelR * 0.46);
+
+      ctx.font = `500 ${Math.max(6, Math.round(labelR * 0.13))}px ui-monospace, monospace`;
+      ctx.fillStyle = `rgba(248, 244, 236, ${0.78 * alphaScale})`;
+      ctx.fillText('33⅓ RPM · HI-FI', 0, labelR * 0.60);
+
+      // Subtle Side A mark
+      ctx.fillStyle = `rgba(17, 17, 17, ${0.75 * alphaScale})`;
+      ctx.fillText('SIDE A', -labelR * 0.54, labelR * 0.04);
+      ctx.fillText(`${Math.round(st.curEnergy * 100)}E`, labelR * 0.54, labelR * 0.04);
+      ctx.restore();
+
+      // Machined center spindle
+      ctx.fillStyle = '#05070C';
+      ctx.beginPath();
+      ctx.arc(0, 0, Math.max(4, labelR * 0.11), 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = `rgba(244, 246, 250, ${0.72 * alphaScale})`;
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+
+      ctx.restore(); // end disc center transform
+
+      // ------------------------------------------------------------------
+      // 4. Articulated Vintage Tonearm & Glowing Ruby Stylus
+      // ------------------------------------------------------------------
+      const pivotX = cx + discR * 1.12;
+      const pivotY = cy - discR * 0.74;
+
+      // Stylus tracks softly onto the middle vinyl groove with subtle micro-sway
+      const sway = Math.sin(t * 1.4) * 0.015 + st.pulse * 0.03;
+      const needleX = cx + discR * (0.63 + sway);
+      const needleY = cy + discR * (0.38 - sway * 0.6);
+      const elbowX = pivotX - discR * 0.14;
+      const elbowY = pivotY + discR * 0.72;
+
+      // Pivot gimbal housing
+      ctx.save();
+      ctx.fillStyle = '#11131A';
+      ctx.strokeStyle = `rgba(244, 246, 250, ${0.38 * alphaScale})`;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.arc(pivotX, pivotY, Math.max(11, discR * 0.14), 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = rgbStr(redMain, 0.85 * alphaScale);
+      ctx.beginPath();
+      ctx.arc(pivotX, pivotY, Math.max(3, discR * 0.042), 0, Math.PI * 2);
+      ctx.fill();
+
+      // Counterweight tail behind pivot
+      const tailDx = pivotX - elbowX;
+      const tailDy = pivotY - elbowY;
+      const tailLen = Math.hypot(tailDx, tailDy) || 1;
+      const cwX = pivotX + (tailDx / tailLen) * (discR * 0.22);
+      const cwY = pivotY + (tailDy / tailLen) * (discR * 0.22);
+      ctx.strokeStyle = `rgba(244, 246, 250, ${0.42 * alphaScale})`;
+      ctx.lineWidth = 5;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(pivotX, pivotY);
+      ctx.lineTo(cwX, cwY);
+      ctx.stroke();
+
+      // Tonearm drop shadow on platter
+      ctx.strokeStyle = 'rgba(0, 0, 0, 0.55)';
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(pivotX + 3, pivotY + 5);
+      ctx.quadraticCurveTo(elbowX + 3, elbowY + 5, needleX + 3, needleY + 5);
+      ctx.stroke();
+
+      // Sleek brushed-silver tonearm tube
+      ctx.strokeStyle = `rgba(236, 236, 232, ${0.78 * alphaScale})`;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(pivotX, pivotY);
+      ctx.quadraticCurveTo(elbowX, elbowY, needleX, needleY);
+      ctx.stroke();
+
+      // Headshell cartridge angled toward groove tangent
+      const armAngle = Math.atan2(needleY - elbowY, needleX - elbowX);
+      ctx.save();
+      ctx.translate(needleX, needleY);
+      ctx.rotate(armAngle);
+      ctx.fillStyle = '#181A22';
+      ctx.strokeStyle = `rgba(244, 246, 250, ${0.65 * alphaScale})`;
+      ctx.lineWidth = 1.1;
+      ctx.fillRect(-10, -4.5, 16, 9);
+      ctx.strokeRect(-10, -4.5, 16, 9);
+      ctx.restore();
+
+      // Glowing ruby stylus needle point on groove
+      const stylusGlow = ctx.createRadialGradient(needleX, needleY, 0, needleX, needleY, 16);
+      stylusGlow.addColorStop(0, rgbStr(redMain, 0.95 * alphaScale));
+      stylusGlow.addColorStop(0.45, rgbStr(redMain, 0.35 * alphaScale));
+      stylusGlow.addColorStop(1, 'rgba(225, 30, 48, 0)');
+      ctx.fillStyle = stylusGlow;
+      ctx.beginPath();
+      ctx.arc(needleX, needleY, 16, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.beginPath();
+      ctx.arc(needleX, needleY, 2.1, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // ------------------------------------------------------------------
+      // 5. Minimal Red & Paper Audio Rhythm Strip below Turntable
+      // ------------------------------------------------------------------
+      const specW = Math.min(discR * 2.15, width * 0.78);
+      const specX0 = cx - specW * 0.5;
+      const specBaseY = Math.min(height - 12, cy + platterR + (ambient ? 34 : 30));
+      const maxBarH = Math.max(12, Math.min(26, specBaseY - (cy + platterR) - 4));
+      const step = specW / BAR_COUNT;
+      const barW = Math.max(2, step * 0.48);
+
+      const beat = Math.pow(0.5 + 0.5 * Math.sin(t * (2.4 + st.curEnergy * 4.0)), 2);
 
       for (let i = 0; i < BAR_COUNT; i++) {
         const u = i / (BAR_COUNT - 1);
-        const env = Math.sin(u * Math.PI); // taper edges gracefully
-        const bassBoost = Math.exp(-Math.pow((u - 0.25) * 3.2, 2)) * (0.4 + 0.6 * st.curEnergy);
-        const trebleShimmer = Math.exp(-Math.pow((u - 0.72) * 3.5, 2)) * st.curTone * 0.55;
+        const env = Math.sin(u * Math.PI);
         const wave =
-          0.38 * Math.sin(u * 11.0 - t * (3.2 + st.curEnergy * 4.5)) +
-          0.26 * Math.cos(u * 21.0 + t * (2.4 + st.curTone * 3.8)) +
-          0.36;
+          0.4 * Math.sin(u * 10.0 - t * (3.0 + st.curEnergy * 4.2)) +
+          0.25 * Math.cos(u * 19.0 + t * (2.2 + st.curTone * 3.4)) +
+          0.35;
 
-        // Pointer local resonance boost
         const ptrU = Math.min(1, Math.max(0, (st.pointerX * width - specX0) / Math.max(1, specW)));
-        const ptrBoost = Math.exp(-Math.pow((u - ptrU) * 7.5, 2)) * st.pointerActive * 0.45;
+        const ptrBoost = Math.exp(-Math.pow((u - ptrU) * 7.0, 2)) * st.pointerActive * 0.45;
 
         const targetH =
-          (0.14 + 0.86 * env * (wave * 0.65 + bassBoost * beat * 0.75 + trebleShimmer + ptrBoost + st.pulse * 0.35)) *
+          (0.12 + 0.88 * env * (wave * 0.65 + beat * st.curEnergy * 0.75 + ptrBoost + st.pulse * 0.35)) *
           maxBarH *
-          (0.45 + 0.65 * st.curEnergy);
+          (0.45 + 0.6 * st.curEnergy);
 
         barSmoothed[i] += (targetH - barSmoothed[i]) * 0.22;
-        const h = Math.max(2.5, barSmoothed[i]);
+        const h = Math.max(2, barSmoothed[i]);
         const bx = specX0 + i * step + (step - barW) * 0.5;
 
-        const barCol = u < 0.5 ? col0 : col1;
-        const grad = ctx.createLinearGradient(bx, specBaseY - h, bx, specBaseY);
-        grad.addColorStop(0, rgbStr(col1, 0.92 * alphaScale));
-        grad.addColorStop(1, rgbStr(barCol, 0.28 * alphaScale));
-        ctx.fillStyle = grad;
+        ctx.fillStyle = i % 3 === 0 ? `rgba(244, 246, 250, ${0.42 * alphaScale})` : rgbStr(redMain, 0.82 * alphaScale);
         ctx.fillRect(bx, specBaseY - h, barW, h);
-
-        // Subtle mirrored reflection underneath
-        ctx.fillStyle = rgbStr(barCol, 0.14 * alphaScale);
-        ctx.fillRect(bx, specBaseY + 2, barW, h * 0.28);
       }
 
-      // Smooth flowing audio ribbon over the spectrum
-      ctx.beginPath();
-      for (let i = 0; i <= 72; i++) {
-        const u = i / 72;
-        const x = specX0 + u * specW;
-        const env = Math.sin(u * Math.PI);
-        const y =
-          specBaseY -
-          maxBarH * 0.52 -
-          env *
-            (10 + 18 * st.curEnergy) *
-            (Math.sin(u * (8 + st.curTone * 8) - t * (3.8 + st.curEnergy * 3.5)) * 0.65 +
-              Math.cos(u * 19 + t * 2.1) * 0.35);
-        if (i === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
+      // Clean corner turntable tag inside studio card
+      if (!ambient) {
+        ctx.save();
+        ctx.font = '500 10px ui-monospace, SFMono-Regular, Menlo, monospace';
+        ctx.textAlign = 'left';
+        ctx.fillStyle = 'rgba(244, 246, 250, 0.5)';
+        ctx.fillText('VINYL TURNTABLE · 33⅓ RPM', 16, 22);
+        ctx.textAlign = 'right';
+        ctx.fillStyle = rgbStr(redMain, 0.9);
+        ctx.fillText(`● PLAY  ${Math.round(st.curEnergy * 100)}E · ${Math.round(st.curTone * 100)}T`, width - 16, 22);
+        ctx.restore();
       }
-      ctx.strokeStyle = `rgba(244, 246, 250, ${0.52 * alphaScale})`;
-      ctx.lineWidth = 1.25;
-      ctx.stroke();
-
-      // Minimal REC / ENERGY readout tag on deck plate corners (overlap-safe)
-      ctx.save();
-      ctx.font = '500 10px ui-monospace, SFMono-Regular, Menlo, monospace';
-      ctx.textAlign = 'left';
-      ctx.fillStyle = `rgba(244, 246, 250, ${0.52 * alphaScale})`;
-      ctx.fillText(plateW > 280 ? 'TAPE DECK // STEREO' : 'TAPE DECK', plateX + 12, plateY + 18);
-      ctx.textAlign = 'right';
-      ctx.fillStyle = rgbStr(col0, 0.88 * alphaScale);
-      ctx.fillText(
-        `● REC  ${Math.round(st.curEnergy * 100)}E · ${Math.round(st.curTone * 100)}T`,
-        plateX + plateW - 12,
-        plateY + 18
-      );
-      ctx.restore();
     };
 
     raf = requestAnimationFrame(frame);
@@ -482,7 +520,7 @@ export const MellowMoodCanvas: React.FC<MellowMoodCanvasProps> = ({
       <canvas
         ref={canvasRef}
         className="aurora-wave-canvas"
-        aria-label="Mellow reel-to-reel music recorder and live audio spectrum visualization"
+        aria-label="Mellow vintage red and black vinyl turntable visualization"
       />
     </div>
   );
