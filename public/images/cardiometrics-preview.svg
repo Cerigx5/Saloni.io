@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" fill="none">
+  <defs>
+    <radialGradient id="cg1" cx="55%" cy="50%" r="55%">
+      <stop offset="0%" stop-color="#2E9168" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#05070C" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="ecgGrid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" stroke="#2E9168" stroke-opacity="0.14" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="960" height="600" fill="#05070C"/>
+  <rect width="960" height="600" fill="url(#ecgGrid)"/>
+  <rect width="960" height="600" fill="url(#cg1)"/>
+  <path d="M40 320 L150 320 Q168 292 184 320 L216 320 L228 345 L244 170 L262 385 L278 320 L315 320 Q342 282 372 320 L480 320 Q498 292 514 320 L546 320 L558 345 L574 170 L592 385 L608 320 L645 320 Q672 282 702 320 L920 320" stroke="#2E9168" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="702" cy="320" r="6" fill="#A7F3D0"/>
+  <text x="64" y="96" fill="#F4F6FA" font-family="sans-serif" font-size="44" letter-spacing="2">CARDIOMETRICS</text>
+  <text x="64" y="130" fill="#F4F6FA" fill-opacity="0.6" font-family="monospace" font-size="14" letter-spacing="3">03 // ZERO-HALLUCINATION CLINICAL AI · 100% BLINDED AUC</text>
+</svg>

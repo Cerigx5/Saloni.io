@@ -11,6 +11,8 @@ import {
 } from '../data/portfolio';
 import { PillButton, RollText } from './Common';
 import { AURORA_SPECIALISTS, AuroraWaveCanvas } from './AuroraWaveCanvas';
+import { MELLOW_MOOD_PRESETS, MellowMoodCanvas } from './MellowMoodCanvas';
+import { CARDIO_MODE_PRESETS, CardioTelemetryCanvas } from './CardioTelemetryCanvas';
 import { FluidInkCanvas } from './FluidInkCanvas';
 import { WorkWebGLStage } from './WorkWebGLStage';
 
@@ -195,6 +197,8 @@ export const SelectedWork: React.FC<{ motionOff: boolean }> = ({ motionOff }) =>
   );
   const [filter, setFilter] = useState('ALL');
   const [auroraSpecId, setAuroraSpecId] = useState('allrounder');
+  const [mellowMoodId, setMellowMoodId] = useState('romantic');
+  const [cardioModeId, setCardioModeId] = useState('normal');
   const trackRef = useRef<HTMLDivElement | null>(null);
   const frameRef = useRef<HTMLDivElement | null>(null);
 
@@ -277,17 +281,29 @@ export const SelectedWork: React.FC<{ motionOff: boolean }> = ({ motionOff }) =>
     return PROJECTS.filter((p) => p.categories.includes(filter));
   }, [filter]);
 
-  const showAuroraBg = useWebGL && stageState.activeIdx === 0 && stageState.mix < 0.85;
+  const stageWeight = (idx: number) => {
+    if (!useWebGL) return 0;
+    if (stageState.activeIdx === idx) return Math.max(0, 1 - stageState.mix);
+    if (stageState.mix > 0 && stageState.nextIdx === idx) return stageState.mix;
+    return 0;
+  };
+
+  const auroraWeight = stageWeight(0);
+  const mellowWeight = stageWeight(1);
+  const cardioWeight = stageWeight(2);
+  const transitionBurst = useWebGL && stageState.mix > 0.02 && stageState.mix < 0.98
+    ? Math.sin(stageState.mix * Math.PI) * 0.62
+    : 0;
 
   return (
     <section id="work" className={`work work-dark ${useWebGL ? 'gl' : ''}`}>
       {useWebGL ? (
         <div ref={trackRef} className="work-gl-track">
-          <div className={`w-stage ${stageState.activeIdx === 0 && stageState.mix < 0.15 ? 'aurora-active' : ''}`}>
-            {showAuroraBg && (
+          <div className="w-stage shader-active">
+            {auroraWeight > 0.01 && (
               <div
                 className="w-aurora-stage-bg"
-                style={{ opacity: Math.max(0, Math.pow(1 - stageState.mix / 0.85, 1.35)) }}
+                style={{ opacity: Math.pow(auroraWeight, 1.15) }}
                 aria-hidden="true"
               >
                 <AuroraWaveCanvas
@@ -298,24 +314,51 @@ export const SelectedWork: React.FC<{ motionOff: boolean }> = ({ motionOff }) =>
                 />
               </div>
             )}
+            {mellowWeight > 0.01 && (
+              <div
+                className="w-aurora-stage-bg"
+                style={{ opacity: Math.pow(mellowWeight, 1.15) }}
+                aria-hidden="true"
+              >
+                <MellowMoodCanvas
+                  ambient
+                  signatureCycle
+                  moodId={mellowMoodId}
+                />
+              </div>
+            )}
+            {cardioWeight > 0.01 && (
+              <div
+                className="w-aurora-stage-bg"
+                style={{ opacity: Math.pow(cardioWeight, 1.15) }}
+                aria-hidden="true"
+              >
+                <CardioTelemetryCanvas
+                  ambient
+                  signatureCycle
+                  modeId={cardioModeId}
+                />
+              </div>
+            )}
             <div
               ref={frameRef}
               className="w-frame-bg"
-              style={{
-                opacity:
-                  stageState.activeIdx === 0
-                    ? Math.min(1, Math.max(0, (stageState.mix - 0.15) / 0.7))
-                    : 1,
-              }}
+              style={{ opacity: transitionBurst }}
               aria-hidden="true"
             />
-            <WorkWebGLStage
-              projects={PROJECTS}
-              activeIndex={stageState.activeIdx}
-              nextIndex={stageState.nextIdx}
-              transitionProgress={stageState.mix}
-              frameRef={frameRef}
-            />
+            <div
+              className="w-gl-transition-veil"
+              style={{ opacity: transitionBurst }}
+              aria-hidden="true"
+            >
+              <WorkWebGLStage
+                projects={PROJECTS}
+                activeIndex={stageState.activeIdx}
+                nextIndex={stageState.nextIdx}
+                transitionProgress={stageState.mix}
+                frameRef={frameRef}
+              />
+            </div>
 
             <div className="w-head">
               <span className="label">SELECTED WORK</span>
@@ -340,12 +383,27 @@ export const SelectedWork: React.FC<{ motionOff: boolean }> = ({ motionOff }) =>
                   <strong>{currentProject.summaryHighlight}</strong>
                 </p>
 
-                <Link to={projectHref} className="w-cta">
-                  <span>{currentProject.ctaLabel}</span>
-                  <span className="arrow" aria-hidden="true">
-                    →
-                  </span>
-                </Link>
+                <div className="w-cta-row">
+                  <Link to={projectHref} className="w-cta">
+                    <span>{currentProject.ctaLabel}</span>
+                    <span className="arrow" aria-hidden="true">
+                      →
+                    </span>
+                  </Link>
+                  {currentProject.githubUrl && (
+                    <a
+                      href={currentProject.githubUrl}
+                      target="_blank"
+                      rel="noreferrer noopener"
+                      className="w-cta w-cta-ghost"
+                    >
+                      <span>GITHUB</span>
+                      <span className="arrow" aria-hidden="true">
+                        ↗
+                      </span>
+                    </a>
+                  )}
+                </div>
 
                 {currentProject.id === 'aurora' && (
                   <div className="w-aurora-bar">
@@ -362,6 +420,48 @@ export const SelectedWork: React.FC<{ motionOff: boolean }> = ({ motionOff }) =>
                           title={`${sp.name} — ${sp.title}`}
                         >
                           {sp.name}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {currentProject.id === 'mellow' && (
+                  <div className="w-aurora-bar">
+                    <span className="w-aurora-hint">
+                      MOOD HARMONICS · CLICK TO MODULATE ENERGY × TONE
+                    </span>
+                    <div className="w-aurora-pills" role="group" aria-label="Mellow mood resonance presets">
+                      {MELLOW_MOOD_PRESETS.map((preset) => (
+                        <button
+                          key={preset.id}
+                          type="button"
+                          className={`aurora-spec-pill ${mellowMoodId === preset.id ? 'active' : ''}`}
+                          onClick={() => setMellowMoodId(preset.id)}
+                          title={`${preset.name} — ${preset.subtitle}`}
+                        >
+                          {preset.name}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {currentProject.id === 'cardiometrics' && (
+                  <div className="w-aurora-bar">
+                    <span className="w-aurora-hint">
+                      12-LEAD ECG TELEMETRY · CLICK TO INSPECT MORPHOLOGY
+                    </span>
+                    <div className="w-aurora-pills" role="group" aria-label="CardioMetrics clinical rhythm modes">
+                      {CARDIO_MODE_PRESETS.map((preset) => (
+                        <button
+                          key={preset.id}
+                          type="button"
+                          className={`aurora-spec-pill ${cardioModeId === preset.id ? 'active' : ''}`}
+                          onClick={() => setCardioModeId(preset.id)}
+                          title={`${preset.name} — ${preset.subtitle}`}
+                        >
+                          {preset.name}
                         </button>
                       ))}
                     </div>
@@ -393,8 +493,8 @@ export const SelectedWork: React.FC<{ motionOff: boolean }> = ({ motionOff }) =>
           <div className="w-list-head">
             <span className="label">SELECTED WORK</span>
             <p className="w-list-lead">
-              Applied AI engineering spanning Aurora, upcoming production systems under process,
-              evaluation harnesses, and interactive creative AI shaders.
+              Applied AI engineering spanning Aurora multimodal agents, Mellow hybrid RAG music
+              discovery, and CardioMetrics zero-hallucination clinical diagnostics.
             </p>
           </div>
 
@@ -428,17 +528,36 @@ export const SelectedWork: React.FC<{ motionOff: boolean }> = ({ motionOff }) =>
                       {proj.summaryBefore}
                       <strong>{proj.summaryHighlight}</strong>
                     </p>
-                    <Link to={targetUrl} className="w-cta">
-                      <span>{proj.ctaLabel}</span>
-                      <span className="arrow" aria-hidden="true">
-                        →
-                      </span>
-                    </Link>
+                    <div className="w-cta-row">
+                      <Link to={targetUrl} className="w-cta">
+                        <span>{proj.ctaLabel}</span>
+                        <span className="arrow" aria-hidden="true">
+                          →
+                        </span>
+                      </Link>
+                      {proj.githubUrl && (
+                        <a
+                          href={proj.githubUrl}
+                          target="_blank"
+                          rel="noreferrer noopener"
+                          className="w-cta w-cta-ghost"
+                        >
+                          <span>GITHUB</span>
+                          <span className="arrow" aria-hidden="true">
+                            ↗
+                          </span>
+                        </a>
+                      )}
+                    </div>
                   </div>
 
                   <Link to={targetUrl} className="w-card-img-wrap">
                     {proj.id === 'aurora' && !motionOff ? (
                       <AuroraWaveCanvas specialistId={auroraSpecId} />
+                    ) : proj.id === 'mellow' && !motionOff ? (
+                      <MellowMoodCanvas moodId={mellowMoodId} />
+                    ) : proj.id === 'cardiometrics' && !motionOff ? (
+                      <CardioTelemetryCanvas modeId={cardioModeId} />
                     ) : (
                       <img
                         src={proj.image}

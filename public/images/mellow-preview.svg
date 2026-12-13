@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" fill="none">
+  <defs>
+    <radialGradient id="mg1" cx="62%" cy="48%" r="54%">
+      <stop offset="0%" stop-color="#FA243C" stop-opacity="0.42"/>
+      <stop offset="48%" stop-color="#BA55D3" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#05070C" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="mw1" x1="0%" y1="50%" x2="100%" y2="50%">
+      <stop offset="0%" stop-color="#FA243C" stop-opacity="0"/>
+      <stop offset="35%" stop-color="#FA243C" stop-opacity="0.9"/>
+      <stop offset="65%" stop-color="#FF8A65" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#BA55D3" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="mw2" x1="0%" y1="50%" x2="100%" y2="50%">
+      <stop offset="0%" stop-color="#4C91FF" stop-opacity="0"/>
+      <stop offset="45%" stop-color="#40E0D0" stop-opacity="0.75"/>
+      <stop offset="100%" stop-color="#4C91FF" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="960" height="600" fill="#05070C"/>
+  <rect width="960" height="600" fill="url(#mg1)"/>
+  <g opacity="0.22" stroke="#F4F6FA" stroke-width="1">
+    <circle cx="580" cy="300" r="88"/>
+    <circle cx="580" cy="300" r="142"/>
+    <circle cx="580" cy="300" r="196"/>
+    <circle cx="580" cy="300" r="250"/>
+  </g>
+  <path d="M60 300 C180 180, 300 420, 440 300 C580 180, 700 410, 900 300" stroke="url(#mw1)" stroke-width="3"/>
+  <path d="M60 318 C200 390, 340 210, 480 308 C620 400, 760 220, 900 300" stroke="url(#mw2)" stroke-width="2"/>
+  <text x="64" y="96" fill="#F4F6FA" font-family="sans-serif" font-size="44" letter-spacing="2">MELLOW</text>
+  <text x="64" y="130" fill="#F4F6FA" fill-opacity="0.6" font-family="monospace" font-size="14" letter-spacing="3">02 // HYBRID RAG · CHROMADB + BM25 RRF</text>
+</svg>

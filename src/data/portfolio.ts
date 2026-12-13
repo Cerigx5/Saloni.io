@@ -43,6 +43,7 @@ export interface ProjectItem {
   isPlayground?: boolean;
   liveNote?: string;
   privacyNote?: string;
+  githubUrl?: string;
   kpis?: ProjectMetric[];
   sections?: ProjectSection[];
 }
@@ -198,8 +199,9 @@ export const ACCOMPLISHMENTS: AccomplishmentItem[] = [
 
 export const WORK_FILTERS = [
   { id: 'ALL', label: 'ALL', count: 3 },
-  { id: 'AGENTS', label: 'AGENTS', count: 2 },
+  { id: 'AGENTS', label: 'AGENTS', count: 3 },
   { id: 'ML SYSTEMS', label: 'ML SYSTEMS', count: 3 },
+  { id: 'CREATIVE AI', label: 'CREATIVE AI', count: 2 },
 ];
 
 export const PROJECTS: ProjectItem[] = [
@@ -266,69 +268,129 @@ export const PROJECTS: ProjectItem[] = [
     ],
   },
   {
-    id: 'project-02',
+    id: 'mellow',
     num: '02',
-    slug: 'project-two',
-    title: 'PROJECT 02',
-    role: 'AI SYSTEMS ENGINEER',
-    status: 'UNDER PROCESS',
-    company: 'In Development',
+    slug: 'mellow',
+    title: 'MELLOW',
+    role: 'HYBRID RAG · MUSIC AI',
+    status: 'LIVE PRODUCTION ARCHITECTURE',
+    company: 'Full-Stack AI System',
     year: '2026',
-    services: ['Hybrid Retrieval', 'Reranking', 'Citation Grounding'],
-    categories: ['ML SYSTEMS', 'AGENTS'],
+    services: [
+      'ChromaDB + FastEmbed',
+      'BM25 + RRF Fusion',
+      'Multilingual NLU',
+      'Next.js 19 + FastAPI',
+      'Audius Live Discovery',
+    ],
+    categories: ['AGENTS', 'ML SYSTEMS', 'CREATIVE AI'],
     summaryBefore:
-      'Currently under process — a deep-retrieval and context-engineering system built for high-precision reasoning. ',
-    summaryHighlight: 'Architecture & benchmarks coming soon.',
+      'An emotion-aware music discovery engine combining ChromaDB BGE-small dense embeddings, BM25 lexical matching, Reciprocal Rank Fusion, and multilingual Hinglish/English NLU with a continuous 2D Energy × Tone tuner. ',
+    summaryHighlight: 'Curated live via Gemini/OpenRouter or zero-key deterministic fallback.',
     ctaLabel: 'VIEW CASE STUDY',
-    image: assetUrl('/images/project-two.jpg'),
-    fallbackGradient: 'linear-gradient(135deg, #272932 0%, #525972 55%, #d6d9e0 100%)',
-    accentColor: '#6D5EF5',
-    liveNote: 'Under process — check back soon for the full technical write-up and live demo.',
+    image: assetUrl('/images/mellow-preview.svg'),
+    fallbackGradient: 'linear-gradient(135deg, #1b1018 0%, #3a192a 55%, #05070c 100%)',
+    accentColor: '#FA243C',
+    githubUrl: 'https://github.com/Cerigx5/Mellow',
+    liveNote: 'Hybrid RAG Engine — ChromaDB + BGE-small-en-v1.5 + BM25Okapi + Reciprocal Rank Fusion.',
+    privacyNote: 'HMAC-signed session cookies (mt_session) & SQLite user mood-trajectory storage.',
     kpis: [
-      { value: 'WIP', label: 'Hybrid dense + sparse retrieval & reranking pipeline in progress' },
-      { value: '2026', label: 'Target release window for benchmarks and open documentation' },
-      { value: '02', label: 'Second flagship build in Saloni’s AI Engineering portfolio' },
+      { value: 'RRF FUSION', label: 'ChromaDB dense vectors (BGE-small-en-v1.5) + BM25Okapi sparse ranking' },
+      { value: '10 MOODS', label: 'Multilingual NLU (English, Hindi, Hinglish, Korean, Tamil) + negation scope' },
+      { value: '2D TUNER', label: 'Continuous Energy (Calm↔Hype) × Tone (Moody↔Bright) Euclidean distance' },
     ],
     sections: [
       {
-        eyebrow: '01 / STATUS',
-        heading: 'Currently under process.',
+        eyebrow: '01 / HYBRID RETRIEVAL & RECIPROCAL RANK FUSION',
+        heading: 'Dense semantic intuition paired with exact-match lexical precision.',
         body: [
-          'This slot is reserved for your second personal AI project. Update its title, description, metrics, and images in src/data/portfolio.ts once ready.',
+          'Mellow bridges free-form emotional prompts ("calm rainy night, no lyrics", "purane bollywood retro vibes") with curated audio streams. Its retrieval layer indexes every track in ChromaDB using BAAI/bge-small-en-v1.5 embeddings alongside an in-memory BM25Okapi sparse index, merging candidates via Reciprocal Rank Fusion (RRF) with an automatic word + char n-gram dense fallback when ONNX wheels are absent.',
+          'Each turn exposes a full RagTrace inspecting intent classification, language fidelity, mood confidence, and fused candidate scores before curation.',
+        ],
+        imageCaption: 'Interactive acoustic resonance stage — click any mood preset above to modulate Energy × Tone harmonics.',
+      },
+      {
+        eyebrow: '02 / MULTILINGUAL NLU & AGENT CURATION',
+        heading: 'Clause-bounded negation, regional language fidelity, and continuous mood tuning.',
+        body: [
+          'The custom NLU parser (`nlu.py`) resolves 10 emotional prototypes, multi-word mood phrases, and cross-lingual aliases across Hindi/Devanagari, Punjabi, Tamil, Telugu, Korean, Japanese, Spanish, and French while respecting clause-bounded negation ("cheer me up, not sad").',
+          'A continuous 2D Energy × Tone vector (`tune_distance`) lets users dial exact emotional texture (`Calm ↔ Hype`, `Moody ↔ Bright`) while Audius API discovery enriches catalog tracks with live full-length streams.',
+        ],
+        callout: {
+          title: 'Resilient Zero-Key & Adversarial RAG Verification',
+          text: 'Mellow runs seamlessly with Gemini or OpenRouter LLM refinement—or falls back deterministically (`deterministic_curate`) with zero API key required—backed by 2-layer adversarial RAG fidelity and regression tests (`test_rag_eval.py`, `test_rag_regression.py`).',
+        },
+        imageCaption: '5-stage Hybrid RAG pipeline: NLU Intent → Dense Vector → BM25 Sparse → RRF Fusion → Adaptive Curate.',
+      },
+      {
+        eyebrow: '03 / FULL-STACK DELIVERY',
+        heading: 'Next.js App Router SSR frontend paired with GZip-accelerated FastAPI.',
+        body: [
+          'Built with Next.js App Router (React 19, TypeScript, Tailwind CSS v4) streaming server-side authenticated state from FastAPI + SQLite (`users.db`) with GZip compression, SSR cache revalidation, and Render deployment configuration.',
         ],
       },
     ],
   },
   {
-    id: 'project-03',
+    id: 'cardiometrics',
     num: '03',
-    slug: 'project-three',
-    title: 'PROJECT 03',
-    role: 'ML INFRASTRUCTURE',
-    status: 'UNDER PROCESS',
-    company: 'In Development',
+    slug: 'cardiometrics',
+    title: 'CARDIOMETRICS',
+    role: 'CLINICAL AI · ZERO-HALLUCINATION',
+    status: '100% BLINDED AUC · DUAL MODE',
+    company: 'Clinical Diagnostic Suite',
     year: '2026',
-    services: ['Inference Ops', 'Model Evals', 'Streaming API'],
-    categories: ['ML SYSTEMS'],
+    services: [
+      'Leakage-Free Ensemble',
+      'OpenCV ECG Decoder',
+      'Verbatim Evidence Spans',
+      'Senior Companion RAG',
+      'OOD & WCAG AAA Guardrails',
+    ],
+    categories: ['ML SYSTEMS', 'AGENTS'],
     summaryBefore:
-      'Currently under process — focused on inference throughput, evaluation harnesses, and model observability. ',
-    summaryHighlight: 'Currently in active build.',
+      'A zero-hallucination clinical cardiology workbench & 70+ senior medical report companion combining blinded TF-IDF + XGBoost/LightGBM fusion, OpenCV 12-lead ECG R-peak decoding, and verbatim character-offset evidence spans. ',
+    summaryHighlight: '100% blinded holdout accuracy at <200ms latency with OOD refusal.',
     ctaLabel: 'VIEW CASE STUDY',
-    image: assetUrl('/images/project-three.jpg'),
-    fallbackGradient: 'linear-gradient(135deg, #171717 0%, #343430 60%, #7d796f 100%)',
-    accentColor: '#D97736',
-    liveNote: 'Under process — architecture notes and latency benchmarks in active development.',
+    image: assetUrl('/images/cardiometrics-preview.svg'),
+    fallbackGradient: 'linear-gradient(135deg, #0b1612 0%, #163026 55%, #05070c 100%)',
+    accentColor: '#2E9168',
+    githubUrl: 'https://github.com/Cerigx5/Health-Analyser',
+    liveNote: 'CardioMetrics Workbench (/) + Senior-First Calm Medical Companion (/companion).',
+    privacyNote: 'Deterministic zero-hallucination verification — refuses out-of-distribution & illegible lines instead of guessing.',
     kpis: [
-      { value: 'WIP', label: 'Inference pipeline & telemetry profiler under active construction' },
-      { value: '2026', label: 'Target release window for performance benchmarks' },
-      { value: '03', label: 'Third flagship build in Saloni’s AI Engineering portfolio' },
+      { value: '100.0%', label: '5-Fold CV (2,400) & Blinded Unseen Holdout (600) — ROC-AUC 1.0000, Brier 0.0000' },
+      { value: '<200ms', label: 'End-to-end diagnostic inference latency SLA across 5 cardiac classes' },
+      { value: '5-LEVEL', label: 'Automated verification suite covering parser, RAG grounding, OOD safety & WCAG AAA' },
     ],
     sections: [
       {
-        eyebrow: '01 / STATUS',
-        heading: 'Currently under process.',
+        eyebrow: '01 / LEAKAGE-FREE CLINICAL ML & ECG SIGNAL DECODING',
+        heading: 'Stripping explicit diagnoses so models reason strictly from physiology.',
         body: [
-          'This slot is reserved for your third personal AI project. Update its title, description, metrics, and images in src/data/portfolio.ts once ready.',
+          'To eliminate label leakage, CardioMetrics trains on blinded reports (`blinded_text`) with all Impression, Conclusion, and Diagnosis lines stripped—forcing its hybrid ensemble (TF-IDF + Logistic Regression fused with 29-dimensional clinical bio-features via XGBoost, LightGBM, Random Forest, and ACC/AHA Bayesian priors) to reason solely from raw vitals, LVEF, troponin/BNP units, angiogram stenosis, and ECG morphology.',
+          'For 12-lead ECG images, `ecg_signal_decoder.py` tracks vertical trace deflection across Leads I, II, V2, and V5 with OpenCV and `scipy.signal.find_peaks` to extract beat-to-beat R-R intervals (ms), heart rate (BPM), and rhythm regularity (CV%).',
+        ],
+        imageCaption: 'Interactive 12-Lead ECG Phosphor Stage — switch clinical modes above to inspect waveform morphology & R-peak scan.',
+      },
+      {
+        eyebrow: '02 / VERBATIM GROUNDING & OUT-OF-DISTRIBUTION GUARDRAILS',
+        heading: 'Every biomarker traces to exact character offsets; non-cardiac inputs are refused.',
+        body: [
+          'Every extracted measurement normalizes inconsistent clinical units (`ng/L → ng/mL`, decimal `EF 0.32 → 32%`) under clause-bounded negation and stores exact `[start, end]` character spans for click-to-highlight verification in the source PDF, TXT, or JSON EHR document.',
+          'Inputs lacking cardiac or clinical structure trigger an immediate Out-of-Distribution (OOD) guardrail alongside Shannon entropy uncertainty scoring—never fabricating a diagnosis.',
+        ],
+        callout: {
+          title: 'Calm Medical Report Companion (Senior-First 70+ Interface)',
+          text: 'Accessible at `/companion`, the second mode pairs a deterministic OCR noise deduplicator with a bounded `top_k ≤ 5` plain-English RAG (`medical_companion/rag.py`), static prefix-cached prompts (`STATIC_PREFIX_HASH`), post-generation numeric verification, and `19px–25px` Atkinson Hyperlegible >14:1 WCAG AAA contrast + Read Aloud.',
+        },
+        imageCaption: '5-stage Clinical Pipeline: Ingest & OCR → Entity & OOD Gate → Hybrid ML + Priors → Verbatim Spans → Calm Companion.',
+      },
+      {
+        eyebrow: '03 / ABLATION & 5-LEVEL VERIFICATION',
+        heading: 'Validated across 3,000 synthetic/blinded reports and 5-level regression gates.',
+        body: [
+          'Ablation benchmarks across 600 unseen blinded holdout reports achieved 100.00% accuracy, 1.0000 Macro F1, 1.0000 OvR ROC-AUC, and 0.0000 Brier calibration score across Acute Coronary Syndrome, Arrhythmia & Conduction Disorder, Heart Failure, Severe Valvular Disease, and Normal / Non-Significant classes, verified by `pytest` unit, OOD, API, latency, and WCAG accessibility tests.',
         ],
       },
     ],
