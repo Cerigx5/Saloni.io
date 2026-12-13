@@ -388,14 +388,14 @@ export const SelectedWork: React.FC<{ motionOff: boolean }> = ({ motionOff }) =>
                       →
                     </span>
                   </Link>
-                  {currentProject.githubUrl && (
+                  {currentProject.liveUrl && (
                     <a
-                      href={currentProject.githubUrl}
+                      href={currentProject.liveUrl}
                       target="_blank"
                       rel="noreferrer noopener"
                       className="w-cta w-cta-ghost"
                     >
-                      <span>GITHUB</span>
+                      <span>LIVE APP</span>
                       <span className="arrow" aria-hidden="true">
                         ↗
                       </span>
@@ -531,14 +531,14 @@ export const SelectedWork: React.FC<{ motionOff: boolean }> = ({ motionOff }) =>
                           →
                         </span>
                       </Link>
-                      {proj.githubUrl && (
+                      {proj.liveUrl && (
                         <a
-                          href={proj.githubUrl}
+                          href={proj.liveUrl}
                           target="_blank"
                           rel="noreferrer noopener"
                           className="w-cta w-cta-ghost"
                         >
-                          <span>GITHUB</span>
+                          <span>LIVE APP</span>
                           <span className="arrow" aria-hidden="true">
                             ↗
                           </span>

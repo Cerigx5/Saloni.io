@@ -43,7 +43,7 @@ export interface ProjectItem {
   isPlayground?: boolean;
   liveNote?: string;
   privacyNote?: string;
-  githubUrl?: string;
+  liveUrl?: string;
   kpis?: ProjectMetric[];
   sections?: ProjectSection[];
 }
@@ -228,6 +228,7 @@ export const PROJECTS: ProjectItem[] = [
     image: assetUrl('/images/aurora.jpg'),
     fallbackGradient: 'linear-gradient(135deg, #E9E9E6 0%, #dcdbd6 55%, #111111 100%)',
     accentColor: '#3B66F5',
+    liveUrl: 'https://aurora-companion.onrender.com/',
     liveNote: 'Multimodal Agentic AI — Voice, Camera Vision, Documents, 7 Specialists & 14 Tools.',
     privacyNote: 'Session-isolated SQLite WAL memory with per-user encrypted credentials & bounded tool schemas.',
     kpis: [
@@ -290,7 +291,7 @@ export const PROJECTS: ProjectItem[] = [
     image: assetUrl('/images/mellow-preview.svg'),
     fallbackGradient: 'linear-gradient(135deg, #1b1018 0%, #3a192a 55%, #05070c 100%)',
     accentColor: '#FA243C',
-    githubUrl: 'https://github.com/Cerigx5/Mellow',
+    liveUrl: 'https://mellow-brown.vercel.app/login',
     liveNote: 'Understands free-form mood prompts, regional classics, and real-time vibe shifts.',
     privacyNote: 'Works with Gemini/OpenRouter or completely locally with no API key required.',
     kpis: [
@@ -352,7 +353,7 @@ export const PROJECTS: ProjectItem[] = [
     image: assetUrl('/images/cardiometrics-preview.svg'),
     fallbackGradient: 'linear-gradient(135deg, #0b1612 0%, #163026 55%, #05070c 100%)',
     accentColor: '#2E9168',
-    githubUrl: 'https://github.com/Cerigx5/Health-Analyser',
+    liveUrl: 'https://health-analyser-pi.vercel.app/',
     liveNote: 'Includes both the Clinician Workbench and a large-type Senior Companion interface.',
     privacyNote: 'Never invents values—off-topic notes and smudged scan lines are flagged clearly.',
     kpis: [

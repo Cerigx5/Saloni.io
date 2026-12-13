@@ -139,8 +139,8 @@ export const CaseStudyPage: React.FC<{ motionOff: boolean }> = ({ motionOff }) =
         <section className="cs-hero">
           <div className="cs-hero-actions">
             <PillButton label="← ALL PROJECTS" to="/" />
-            {project.githubUrl && (
-              <PillButton label="GITHUB REPO" suffix="↗" href={project.githubUrl} external />
+            {project.liveUrl && (
+              <PillButton label="OPEN LIVE APP" suffix="↗" href={project.liveUrl} external />
             )}
           </div>
 
