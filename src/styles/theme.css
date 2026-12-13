@@ -1980,12 +1980,6 @@ html.work-route .foot-pool {
   width: min(100%, 560px);
   display: flex;
   flex-direction: column;
-  padding: 12px 22px 6px;
-  border-radius: 10px;
-  background: rgba(233, 233, 230, 0.78);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(17, 17, 17, 0.12);
 }
 
 .reach-row {
