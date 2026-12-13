@@ -253,16 +253,15 @@ export const CaseStudyPage: React.FC<{ motionOff: boolean }> = ({ motionOff }) =
               </div>
 
               <div className="cs-mellow-grid">
-                {/* Left: Clean Vinyl Acoustic Disc */}
+                {/* Left: Reel-to-Reel Music Recorder & Spectrum */}
                 <div className="cs-mellow-vinyl-pane">
-                  <div className="cs-vinyl-frame">
+                  <div className="cs-recorder-frame">
                     <MellowMoodCanvas
                       moodId={activeMood}
                       energyOverride={mellowEnergy / 100}
                       toneOverride={mellowTone / 100}
                       pulseBoost={mellowPulse}
                     />
-                    <div className="cs-vinyl-spindle" aria-hidden="true" />
                   </div>
                   <div className="cs-mellow-prompt-box">
                     <span className="cs-mellow-prompt-k">EXAMPLE PROMPT</span>

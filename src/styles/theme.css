@@ -2690,28 +2690,14 @@ html.still .statement .w {
   gap: 24px;
 }
 
-.cs-vinyl-frame {
+.cs-recorder-frame {
   position: relative;
-  width: min(290px, 68vw);
-  aspect-ratio: 1 / 1;
-  border-radius: 50%;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 6px;
   overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
-}
-
-.cs-vinyl-spindle {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  transform: translate(-50%, -50%);
+  border: 1px solid var(--line);
   background: #05070C;
-  border: 1px solid rgba(244, 246, 250, 0.45);
-  box-shadow: 0 0 0 8px rgba(244, 246, 250, 0.08);
-  pointer-events: none;
 }
 
 .cs-mellow-prompt-box {

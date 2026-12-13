@@ -16,7 +16,7 @@ export const MELLOW_MOOD_PRESETS: MellowMoodPreset[] = [
     promptSample: '“rainy night, something warm and slow”',
     energy: 0.34,
     tone: 0.58,
-    palette: ['250,36,60', '224,116,96', '132,76,168'],
+    palette: ['250,36,60', '235,112,96', '160,82,190'],
   },
   {
     id: 'chill',
@@ -24,7 +24,7 @@ export const MELLOW_MOOD_PRESETS: MellowMoodPreset[] = [
     promptSample: '“unwind after a long day, no loud beats”',
     energy: 0.22,
     tone: 0.42,
-    palette: ['92,148,238', '64,196,178', '118,108,214'],
+    palette: ['82,148,255', '64,212,188', '132,118,235'],
   },
   {
     id: 'nostalgic',
@@ -32,7 +32,7 @@ export const MELLOW_MOOD_PRESETS: MellowMoodPreset[] = [
     promptSample: '“purane bollywood retro classics”',
     energy: 0.46,
     tone: 0.36,
-    palette: ['214,142,84', '156,104,218', '242,196,148'],
+    palette: ['224,148,84', '168,108,224', '246,204,152'],
   },
   {
     id: 'happy',
@@ -40,7 +40,7 @@ export const MELLOW_MOOD_PRESETS: MellowMoodPreset[] = [
     promptSample: '“cheer me up, nothing sad”',
     energy: 0.78,
     tone: 0.82,
-    palette: ['248,168,62', '250,88,96', '255,216,132'],
+    palette: ['252,172,64', '250,82,98', '255,222,138'],
   },
 ];
 
@@ -54,105 +54,20 @@ interface MellowMoodCanvasProps {
   className?: string;
 }
 
-const VERT_SRC = `
-attribute vec2 aPos;
-void main() {
-  gl_Position = vec4(aPos, 0.0, 1.0);
+function parseRgb(rgb: string): [number, number, number] {
+  const parts = rgb.split(',').map((n) => parseFloat(n.trim()) || 0);
+  return [parts[0] ?? 250, parts[1] ?? 36, parts[2] ?? 60];
 }
-`;
+
+function rgbStr(c: number[], alpha = 1): string {
+  return `rgba(${Math.round(c[0])}, ${Math.round(c[1])}, ${Math.round(c[2])}, ${alpha})`;
+}
 
 /**
- * Mellow — Restrained Velvet Vinyl Grooves & Acoustic Resonance Field
- * Designed for Saloni's #05070C obsidian stage: clean concentric vinyl grooves,
- * subtle rotating specular sheen, and calm Energy x Tone color breathing.
+ * Mellow — Interactive Reel-to-Reel Music Recorder & Live Audio Spectrum Canvas
+ * Renders twin spinning tape reels, magnetic tape path across guide rollers & playhead,
+ * and a rhythmic multi-band equalizer + waveform driven by Energy x Tone.
  */
-const FRAG_SRC = `
-precision highp float;
-
-uniform vec2  iResolution;
-uniform float iTime;
-uniform float uEnergy;
-uniform float uTone;
-uniform float uPulse;
-uniform float uPointerEnergy;
-uniform vec2  uPointer;
-uniform vec3  uCol0;
-uniform vec3  uCol1;
-uniform vec3  uCol2;
-uniform float uAmbient;
-
-float hash(vec2 p) {
-  return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
-}
-
-void main() {
-  vec2 R = iResolution.xy;
-  float aspect = R.x / max(R.y, 1.0);
-  vec2 uv = gl_FragCoord.xy / R;
-  vec2 p = uv * 2.0 - 1.0;
-  p.x *= aspect;
-
-  // Position vinyl orbit cleanly to the right in ambient stage so editorial copy stays calm
-  vec2 center = vec2(uAmbient > 0.5 ? 0.42 * aspect : 0.0, 0.0);
-  vec2 d = p - center;
-  float r = length(d);
-  float angle = atan(d.y, d.x);
-
-  float t = iTime;
-  float spin = t * mix(0.28, 0.95, uEnergy);
-
-  // Fine vinyl grooves modulated gently by harmonic tone
-  float grooveDensity = mix(54.0, 86.0, uTone);
-  float harmonicBend = 0.008 * uEnergy * sin(angle * 3.0 - spin * 2.0)
-                     + 0.005 * cos(angle * 5.0 + spin * 1.4);
-  float groove = sin((r + harmonicBend) * grooveDensity - spin * 1.6);
-  float discMask = smoothstep(0.08, 0.14, r) * (1.0 - smoothstep(0.62, 0.88, r));
-  float grooveLines = smoothstep(0.72, 0.99, groove) * discMask;
-
-  // Soft brushed anisotropic vinyl reflection rotating across the disc
-  float sheenAngle = angle - spin * 0.45;
-  float sheen = pow(max(0.0, cos(sheenAngle * 2.0)), 6.0) * discMask;
-
-  // Thin crisp outer orbital ring & inner label halo
-  float outerRing = exp(-pow((r - 0.64) * 58.0, 2.0));
-  float innerRing = exp(-pow((r - 0.21) * 64.0, 2.0));
-
-  // Expanding acoustic pulse ring on mood change
-  float shockR = 0.16 + (1.0 - uPulse) * 0.95;
-  float shockRing = exp(-pow((r - shockR) * 18.0, 2.0)) * uPulse * 0.55;
-
-  // Subtle ambient velvet glow matching active mood
-  float coreGlow = exp(-pow(r * 1.95, 2.0)) * (0.28 + 0.14 * uEnergy + 0.24 * uPulse);
-  float outerGlow = exp(-pow(r * 0.92, 2.0)) * 0.16;
-
-  // Pointer gentle warmth
-  vec2 ptr = uPointer * 2.0 - 1.0;
-  ptr.x *= aspect;
-  float ptrGlow = exp(-length(p - ptr) * 3.8) * (0.12 + 0.28 * uPointerEnergy);
-
-  vec3 col = uCol0 * coreGlow
-           + uCol2 * outerGlow
-           + mix(uCol0, uCol1, 0.5) * grooveLines * (0.16 + 0.12 * uEnergy)
-           + mix(uCol1, vec3(1.0), 0.35) * sheen * 0.16
-           + mix(uCol0, vec3(1.0), 0.5) * (outerRing * 0.22 + innerRing * 0.28 + shockRing)
-           + uCol1 * ptrGlow;
-
-  vec3 softCol = col / (1.0 + col * 0.65);
-  col = mix(col * 0.95, softCol * 0.82, uAmbient);
-
-  float grain = (hash(gl_FragCoord.xy + fract(t) * 80.0) - 0.5) * 0.012;
-  vec3 baseObsidian = vec3(0.020, 0.027, 0.047);
-  vec3 outCol = clamp(baseObsidian + col + grain, 0.0, 1.0);
-
-  gl_FragColor = vec4(outCol, 1.0);
-}
-`;
-
-function parseRgb(rgb: string): [number, number, number] {
-  const parts = rgb.split(',').map((n) => (parseFloat(n.trim()) || 0) / 255);
-  return [parts[0] ?? 0, parts[1] ?? 0, parts[2] ?? 0];
-}
-
 export const MellowMoodCanvas: React.FC<MellowMoodCanvasProps> = ({
   moodId = 'romantic',
   energyOverride,
@@ -173,9 +88,9 @@ export const MellowMoodCanvas: React.FC<MellowMoodCanvasProps> = ({
     curTone: toneOverride ?? initialPreset.tone,
     targetTone: toneOverride ?? initialPreset.tone,
     pulse: 0,
-    pointerEnergy: 0,
-    pointerX: 0.65,
+    pointerX: 0.5,
     pointerY: 0.5,
+    pointerActive: 0,
     lastMoodId: moodId,
     lastPulseProp: pulseBoost,
   });
@@ -206,114 +121,352 @@ export const MellowMoodCanvas: React.FC<MellowMoodCanvasProps> = ({
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const gl = canvas.getContext('webgl', {
-      alpha: false,
-      antialias: false,
-      powerPreference: 'high-performance',
-    });
-    if (!gl) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
 
-    const compile = (type: number, src: string) => {
-      const s = gl.createShader(type)!;
-      gl.shaderSource(s, src);
-      gl.compileShader(s);
-      return s;
-    };
-
-    const prog = gl.createProgram()!;
-    gl.attachShader(prog, compile(gl.VERTEX_SHADER, VERT_SRC));
-    gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, FRAG_SRC));
-    gl.linkProgram(prog);
-    gl.useProgram(prog);
-
-    const buf = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
-    const aPos = gl.getAttribLocation(prog, 'aPos');
-    gl.enableVertexAttribArray(aPos);
-    gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
-
-    const uni = {
-      iResolution: gl.getUniformLocation(prog, 'iResolution'),
-      iTime: gl.getUniformLocation(prog, 'iTime'),
-      uEnergy: gl.getUniformLocation(prog, 'uEnergy'),
-      uTone: gl.getUniformLocation(prog, 'uTone'),
-      uPulse: gl.getUniformLocation(prog, 'uPulse'),
-      uPointerEnergy: gl.getUniformLocation(prog, 'uPointerEnergy'),
-      uPointer: gl.getUniformLocation(prog, 'uPointer'),
-      uCol0: gl.getUniformLocation(prog, 'uCol0'),
-      uCol1: gl.getUniformLocation(prog, 'uCol1'),
-      uCol2: gl.getUniformLocation(prog, 'uCol2'),
-      uAmbient: gl.getUniformLocation(prog, 'uAmbient'),
-    };
+    let width = 600;
+    let height = 400;
 
     const resize = () => {
       const rect = canvas.getBoundingClientRect();
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const w = Math.max(2, Math.floor(rect.width * dpr));
-      const h = Math.max(2, Math.floor(rect.height * dpr));
-      if (canvas.width !== w || canvas.height !== h) {
-        canvas.width = w;
-        canvas.height = h;
+      width = Math.max(200, rect.width);
+      height = Math.max(160, rect.height);
+      const pw = Math.floor(width * dpr);
+      const ph = Math.floor(height * dpr);
+      if (canvas.width !== pw || canvas.height !== ph) {
+        canvas.width = pw;
+        canvas.height = ph;
       }
-      gl.viewport(0, 0, w, h);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
     resize();
     const ro = new ResizeObserver(resize);
     ro.observe(canvas);
 
-    let lastX = 0;
-    let lastY = 0;
-    let hasLast = false;
     const onPointerMove = (e: PointerEvent) => {
       if (!interactive) return;
       const rect = canvas.getBoundingClientRect();
       if (rect.width > 0 && rect.height > 0) {
         stateRef.current.pointerX = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
-        stateRef.current.pointerY = Math.min(1, Math.max(0, 1 - (e.clientY - rect.top) / rect.height));
+        stateRef.current.pointerY = Math.min(1, Math.max(0, (e.clientY - rect.top) / rect.height));
+        stateRef.current.pointerActive = 1;
       }
-      if (hasLast) {
-        const dist = Math.hypot(e.clientX - lastX, e.clientY - lastY);
-        stateRef.current.pointerEnergy = Math.min(1.0, stateRef.current.pointerEnergy + dist * 0.008);
-      }
-      lastX = e.clientX;
-      lastY = e.clientY;
-      hasLast = true;
     };
     window.addEventListener('pointermove', onPointerMove, { passive: true });
 
-    const startTime = performance.now();
+    const BAR_COUNT = 36;
+    const barSmoothed = new Float32Array(BAR_COUNT);
+    let angle = 0;
+    let tapeOffset = 0;
+    let lastTime = performance.now();
     let raf = 0;
+
+    const drawReel = (
+      cx: number,
+      cy: number,
+      radius: number,
+      rot: number,
+      tapeFillRatio: number,
+      col0: number[],
+      col1: number[],
+      alphaScale: number
+    ) => {
+      ctx.save();
+      ctx.translate(cx, cy);
+
+      // Soft aura behind reel
+      const glow = ctx.createRadialGradient(0, 0, radius * 0.15, 0, 0, radius * 1.35);
+      glow.addColorStop(0, rgbStr(col0, 0.16 * alphaScale));
+      glow.addColorStop(1, rgbStr(col0, 0));
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(0, 0, radius * 1.35, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Magnetic tape spool pack (subtle concentric grooves)
+      const packR = radius * (0.48 + 0.34 * tapeFillRatio);
+      ctx.fillStyle = `rgba(14, 17, 26, ${0.9 * alphaScale})`;
+      ctx.beginPath();
+      ctx.arc(0, 0, packR, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = rgbStr(col1, 0.16 * alphaScale);
+      ctx.lineWidth = 1;
+      for (let r = radius * 0.42; r < packR; r += 6) {
+        ctx.beginPath();
+        ctx.arc(0, 0, r, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // Outer machined flange rim
+      ctx.strokeStyle = `rgba(244, 246, 250, ${0.32 * alphaScale})`;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.arc(0, 0, radius, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.strokeStyle = `rgba(244, 246, 250, ${0.12 * alphaScale})`;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.arc(0, 0, radius * 0.91, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Rotating 3-window metallic reel spokes
+      ctx.rotate(rot);
+      for (let i = 0; i < 3; i++) {
+        const a0 = (i * Math.PI * 2) / 3;
+        const a1 = a0 + 0.56;
+        ctx.strokeStyle = `rgba(244, 246, 250, ${0.34 * alphaScale})`;
+        ctx.lineWidth = 1.25;
+        ctx.beginPath();
+        ctx.arc(0, 0, radius * 0.78, a0, a1);
+        ctx.arc(0, 0, radius * 0.36, a1, a0, true);
+        ctx.closePath();
+        ctx.stroke();
+
+        // Radial index tick
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(a0 - 0.25) * radius * 0.86, Math.sin(a0 - 0.25) * radius * 0.86);
+        ctx.lineTo(Math.cos(a0 - 0.25) * radius * 0.96, Math.sin(a0 - 0.25) * radius * 0.96);
+        ctx.strokeStyle = rgbStr(col0, 0.55 * alphaScale);
+        ctx.stroke();
+      }
+
+      // Center NAB hub & spindle lock
+      ctx.fillStyle = `rgba(244, 246, 250, ${0.14 * alphaScale})`;
+      ctx.beginPath();
+      ctx.arc(0, 0, radius * 0.24, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = `rgba(244, 246, 250, ${0.5 * alphaScale})`;
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ctx.arc(0, 0, radius * 0.24, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.fillStyle = rgbStr(col0, 0.85 * alphaScale);
+      ctx.beginPath();
+      ctx.arc(0, 0, Math.max(3, radius * 0.065), 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    };
 
     const frame = (now: number) => {
       raf = requestAnimationFrame(frame);
+      const dt = Math.min(0.05, (now - lastTime) * 0.001);
+      lastTime = now;
+      const t = now * 0.001;
       const st = stateRef.current;
-      const t = (now - startTime) * 0.001;
 
-      st.curEnergy += (st.targetEnergy - st.curEnergy) * 0.06;
-      st.curTone += (st.targetTone - st.curTone) * 0.06;
-      st.pulse *= 0.945;
-      st.pointerEnergy *= 0.93;
+      st.curEnergy += (st.targetEnergy - st.curEnergy) * 0.07;
+      st.curTone += (st.targetTone - st.curTone) * 0.07;
+      st.pulse *= 0.93;
+      st.pointerActive *= 0.96;
 
       for (let c = 0; c < 3; c++) {
         for (let k = 0; k < 3; k++) {
-          st.curCol[c][k] += (st.targetCol[c][k] - st.curCol[c][k]) * 0.055;
+          st.curCol[c][k] += (st.targetCol[c][k] - st.curCol[c][k]) * 0.06;
         }
       }
 
-      gl.uniform2f(uni.iResolution, canvas.width, canvas.height);
-      gl.uniform1f(uni.iTime, t);
-      gl.uniform1f(uni.uEnergy, st.curEnergy);
-      gl.uniform1f(uni.uTone, st.curTone);
-      gl.uniform1f(uni.uPulse, st.pulse);
-      gl.uniform1f(uni.uPointerEnergy, st.pointerEnergy);
-      gl.uniform2f(uni.uPointer, st.pointerX, st.pointerY);
-      gl.uniform3fv(uni.uCol0, st.curCol[0]);
-      gl.uniform3fv(uni.uCol1, st.curCol[1]);
-      gl.uniform3fv(uni.uCol2, st.curCol[2]);
-      gl.uniform1f(uni.uAmbient, ambient ? 1.0 : 0.0);
+      const speed = 0.55 + st.curEnergy * 2.15 + st.pulse * 1.4;
+      angle += dt * speed;
+      tapeOffset = (tapeOffset + dt * speed * 22) % 24;
 
-      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      const col0 = st.curCol[0];
+      const col1 = st.curCol[1];
+      const col2 = st.curCol[2];
+      const alphaScale = ambient ? 0.72 : 0.96;
+
+      // Obsidian #05070C base
+      ctx.fillStyle = '#05070C';
+      ctx.fillRect(0, 0, width, height);
+
+      // Anchor deck cleanly on right in ambient stage so left editorial copy reads cleanly
+      const deckCx = ambient ? width * 0.70 : width * 0.50;
+      const deckCy = ambient ? height * 0.43 : height * 0.41;
+      const deckSpan = ambient ? Math.min(width * 0.54, height * 0.80) : Math.min(width * 0.86, height * 0.72);
+
+      // Soft ambient backdrop aura behind recorder
+      const bgGlow = ctx.createRadialGradient(deckCx, deckCy, 10, deckCx, deckCy, deckSpan * 0.95);
+      bgGlow.addColorStop(0, rgbStr(col0, (0.18 + st.curEnergy * 0.08 + st.pulse * 0.14) * alphaScale));
+      bgGlow.addColorStop(0.55, rgbStr(col2, 0.07 * alphaScale));
+      bgGlow.addColorStop(1, 'rgba(5, 7, 12, 0)');
+      ctx.fillStyle = bgGlow;
+      ctx.fillRect(0, 0, width, height);
+
+      // Subtle architectural deck plate frame
+      const plateW = deckSpan * 1.06;
+      const plateH = deckSpan * 0.78;
+      const plateX = deckCx - plateW * 0.5;
+      const plateY = deckCy - plateH * 0.48;
+
+      ctx.strokeStyle = `rgba(244, 246, 250, ${0.12 * alphaScale})`;
+      ctx.lineWidth = 1;
+      ctx.strokeRect(plateX, plateY, plateW, plateH);
+
+      // Tape Reel Geometry (spaced below header strip)
+      const reelR = Math.max(30, deckSpan * 0.205);
+      const leftReelX = deckCx - deckSpan * 0.265;
+      const rightReelX = deckCx + deckSpan * 0.265;
+      const reelY = plateY + plateH * 0.44;
+
+      // Subtle breathing tape-pack transfer between left & right reels
+      const transfer = 0.5 + 0.22 * Math.sin(t * 0.25);
+      drawReel(leftReelX, reelY, reelR, angle, transfer, col0, col1, alphaScale);
+      drawReel(rightReelX, reelY, reelR, angle * 1.04 + 0.7, 1 - transfer * 0.45, col1, col2, alphaScale);
+
+      // Guide rollers & central Record / Play Head assembly
+      const headY = plateY + plateH * 0.76;
+      const leftGuideX = deckCx - deckSpan * 0.34;
+      const rightGuideX = deckCx + deckSpan * 0.34;
+      const capstanX = deckCx + deckSpan * 0.14;
+      const headX = deckCx;
+
+      // Magnetic tape ribbon path
+      ctx.save();
+      ctx.strokeStyle = `rgba(244, 246, 250, ${0.38 * alphaScale})`;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(leftReelX - reelR * 0.62, reelY + reelR * 0.48);
+      ctx.lineTo(leftGuideX, headY - 4);
+      ctx.lineTo(headX, headY + 4);
+      ctx.lineTo(capstanX, headY + 2);
+      ctx.lineTo(rightGuideX, headY - 4);
+      ctx.lineTo(rightReelX + reelR * 0.62, reelY + reelR * 0.48);
+      ctx.stroke();
+
+      // Animated tape motion ticks along the magnetic tape
+      ctx.setLineDash([4, 14]);
+      ctx.lineDashOffset = -tapeOffset;
+      ctx.strokeStyle = rgbStr(col0, 0.75 * alphaScale);
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(leftGuideX, headY - 4);
+      ctx.lineTo(headX, headY + 4);
+      ctx.lineTo(capstanX, headY + 2);
+      ctx.lineTo(rightGuideX, headY - 4);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
+
+      // Guide rollers
+      [
+        { x: leftGuideX, y: headY - 4, r: 6 },
+        { x: capstanX, y: headY + 2, r: 7 },
+        { x: rightGuideX, y: headY - 4, r: 6 },
+      ].forEach((g) => {
+        ctx.fillStyle = '#0B101C';
+        ctx.strokeStyle = `rgba(244, 246, 250, ${0.45 * alphaScale})`;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.arc(g.x, g.y, g.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      });
+
+      // Central Play / Record Head + REC LED pulse
+      const recPulse = 0.55 + 0.45 * Math.sin(t * (2.5 + st.curEnergy * 3.5));
+      ctx.fillStyle = '#0F1524';
+      ctx.strokeStyle = `rgba(244, 246, 250, ${0.42 * alphaScale})`;
+      ctx.lineWidth = 1.2;
+      ctx.fillRect(headX - 18, headY - 11, 36, 18);
+      ctx.strokeRect(headX - 18, headY - 11, 36, 18);
+
+      ctx.fillStyle = rgbStr(col0, (0.55 + 0.45 * recPulse) * alphaScale);
+      ctx.beginPath();
+      ctx.arc(headX, headY - 2, 3.2, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Live Multi-Band Equalizer Spectrum + Harmonic Waveform below the tape deck
+      const specW = plateW * 0.92;
+      const specX0 = deckCx - specW * 0.5;
+      const specBaseY = plateY + plateH + (ambient ? 44 : 38);
+      const maxBarH = Math.max(26, Math.min(72, height - specBaseY - 20));
+      const step = specW / BAR_COUNT;
+      const barW = Math.max(2, step * 0.52);
+
+      // Subtle baseline rule
+      ctx.strokeStyle = `rgba(244, 246, 250, ${0.16 * alphaScale})`;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(specX0, specBaseY);
+      ctx.lineTo(specX0 + specW, specBaseY);
+      ctx.stroke();
+
+      const beat = Math.pow(0.5 + 0.5 * Math.sin(t * (2.2 + st.curEnergy * 4.2)), 2);
+
+      for (let i = 0; i < BAR_COUNT; i++) {
+        const u = i / (BAR_COUNT - 1);
+        const env = Math.sin(u * Math.PI); // taper edges gracefully
+        const bassBoost = Math.exp(-Math.pow((u - 0.25) * 3.2, 2)) * (0.4 + 0.6 * st.curEnergy);
+        const trebleShimmer = Math.exp(-Math.pow((u - 0.72) * 3.5, 2)) * st.curTone * 0.55;
+        const wave =
+          0.38 * Math.sin(u * 11.0 - t * (3.2 + st.curEnergy * 4.5)) +
+          0.26 * Math.cos(u * 21.0 + t * (2.4 + st.curTone * 3.8)) +
+          0.36;
+
+        // Pointer local resonance boost
+        const ptrU = Math.min(1, Math.max(0, (st.pointerX * width - specX0) / Math.max(1, specW)));
+        const ptrBoost = Math.exp(-Math.pow((u - ptrU) * 7.5, 2)) * st.pointerActive * 0.45;
+
+        const targetH =
+          (0.14 + 0.86 * env * (wave * 0.65 + bassBoost * beat * 0.75 + trebleShimmer + ptrBoost + st.pulse * 0.35)) *
+          maxBarH *
+          (0.45 + 0.65 * st.curEnergy);
+
+        barSmoothed[i] += (targetH - barSmoothed[i]) * 0.22;
+        const h = Math.max(2.5, barSmoothed[i]);
+        const bx = specX0 + i * step + (step - barW) * 0.5;
+
+        const barCol = u < 0.5 ? col0 : col1;
+        const grad = ctx.createLinearGradient(bx, specBaseY - h, bx, specBaseY);
+        grad.addColorStop(0, rgbStr(col1, 0.92 * alphaScale));
+        grad.addColorStop(1, rgbStr(barCol, 0.28 * alphaScale));
+        ctx.fillStyle = grad;
+        ctx.fillRect(bx, specBaseY - h, barW, h);
+
+        // Subtle mirrored reflection underneath
+        ctx.fillStyle = rgbStr(barCol, 0.14 * alphaScale);
+        ctx.fillRect(bx, specBaseY + 2, barW, h * 0.28);
+      }
+
+      // Smooth flowing audio ribbon over the spectrum
+      ctx.beginPath();
+      for (let i = 0; i <= 72; i++) {
+        const u = i / 72;
+        const x = specX0 + u * specW;
+        const env = Math.sin(u * Math.PI);
+        const y =
+          specBaseY -
+          maxBarH * 0.52 -
+          env *
+            (10 + 18 * st.curEnergy) *
+            (Math.sin(u * (8 + st.curTone * 8) - t * (3.8 + st.curEnergy * 3.5)) * 0.65 +
+              Math.cos(u * 19 + t * 2.1) * 0.35);
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = `rgba(244, 246, 250, ${0.52 * alphaScale})`;
+      ctx.lineWidth = 1.25;
+      ctx.stroke();
+
+      // Minimal REC / ENERGY readout tag on deck plate corners (overlap-safe)
+      ctx.save();
+      ctx.font = '500 10px ui-monospace, SFMono-Regular, Menlo, monospace';
+      ctx.textAlign = 'left';
+      ctx.fillStyle = `rgba(244, 246, 250, ${0.52 * alphaScale})`;
+      ctx.fillText(plateW > 280 ? 'TAPE DECK // STEREO' : 'TAPE DECK', plateX + 12, plateY + 18);
+      ctx.textAlign = 'right';
+      ctx.fillStyle = rgbStr(col0, 0.88 * alphaScale);
+      ctx.fillText(
+        `● REC  ${Math.round(st.curEnergy * 100)}E · ${Math.round(st.curTone * 100)}T`,
+        plateX + plateW - 12,
+        plateY + 18
+      );
+      ctx.restore();
     };
 
     raf = requestAnimationFrame(frame);
@@ -329,7 +482,7 @@ export const MellowMoodCanvas: React.FC<MellowMoodCanvasProps> = ({
       <canvas
         ref={canvasRef}
         className="aurora-wave-canvas"
-        aria-label="Mellow acoustic vinyl resonance visual"
+        aria-label="Mellow reel-to-reel music recorder and live audio spectrum visualization"
       />
     </div>
   );
