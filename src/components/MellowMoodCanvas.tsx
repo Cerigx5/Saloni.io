@@ -3,7 +3,7 @@ import React, { useEffect, useRef } from 'react';
 export interface MellowMoodPreset {
   id: string;
   name: string;
-  subtitle: string;
+  promptSample: string;
   energy: number; // 0..1
   tone: number; // 0..1
   palette: [string, string, string]; // "r,g,b"
@@ -12,51 +12,35 @@ export interface MellowMoodPreset {
 export const MELLOW_MOOD_PRESETS: MellowMoodPreset[] = [
   {
     id: 'romantic',
-    name: 'Romantic',
-    subtitle: 'Velvet · 38E / 62T',
-    energy: 0.38,
-    tone: 0.62,
-    palette: ['250,36,60', '255,138,101', '186,85,211'],
+    name: 'Late Night',
+    promptSample: '“rainy night, something warm and slow”',
+    energy: 0.34,
+    tone: 0.58,
+    palette: ['250,36,60', '224,116,96', '132,76,168'],
   },
   {
     id: 'chill',
-    name: 'Chill',
-    subtitle: 'Sukoon · 24E / 44T',
-    energy: 0.24,
-    tone: 0.44,
-    palette: ['76,145,255', '64,224,208', '138,120,255'],
-  },
-  {
-    id: 'happy',
-    name: 'Happy',
-    subtitle: 'Uplift · 76E / 84T',
-    energy: 0.76,
-    tone: 0.84,
-    palette: ['255,176,46', '255,94,98', '255,222,115'],
-  },
-  {
-    id: 'energetic',
-    name: 'Energetic',
-    subtitle: 'Hype · 92E / 72T',
-    energy: 0.92,
-    tone: 0.72,
-    palette: ['0,229,255', '118,255,122', '255,72,147'],
+    name: 'Calm & Soft',
+    promptSample: '“unwind after a long day, no loud beats”',
+    energy: 0.22,
+    tone: 0.42,
+    palette: ['92,148,238', '64,196,178', '118,108,214'],
   },
   {
     id: 'nostalgic',
-    name: 'Nostalgic',
-    subtitle: 'Retro · 42E / 36T',
-    energy: 0.42,
+    name: 'Old Classics',
+    promptSample: '“purane bollywood retro classics”',
+    energy: 0.46,
     tone: 0.36,
-    palette: ['224,142,85', '156,102,255', '255,204,153'],
+    palette: ['214,142,84', '156,104,218', '242,196,148'],
   },
   {
-    id: 'focus',
-    name: 'Focus',
-    subtitle: 'Deep Work · 28E / 52T',
-    energy: 0.28,
-    tone: 0.52,
-    palette: ['104,176,255', '180,224,255', '72,216,192'],
+    id: 'happy',
+    name: 'Feel Good',
+    promptSample: '“cheer me up, nothing sad”',
+    energy: 0.78,
+    tone: 0.82,
+    palette: ['248,168,62', '250,88,96', '255,216,132'],
   },
 ];
 
@@ -67,7 +51,6 @@ interface MellowMoodCanvasProps {
   pulseBoost?: number;
   interactive?: boolean;
   ambient?: boolean;
-  signatureCycle?: boolean;
   className?: string;
 }
 
@@ -79,9 +62,9 @@ void main() {
 `;
 
 /**
- * Mellow Hybrid RAG — Real-time Acoustic Harmonic Field & 2D Energy/Tone Resonance Shader
- * Renders concentric vinyl/spectrogram harmonics + multi-band standing soundwaves
- * on the #05070C obsidian stage bed.
+ * Mellow — Restrained Velvet Vinyl Grooves & Acoustic Resonance Field
+ * Designed for Saloni's #05070C obsidian stage: clean concentric vinyl grooves,
+ * subtle rotating specular sheen, and calm Energy x Tone color breathing.
  */
 const FRAG_SRC = `
 precision highp float;
@@ -98,8 +81,6 @@ uniform vec3  uCol1;
 uniform vec3  uCol2;
 uniform float uAmbient;
 
-const float PI = 3.14159265359;
-
 float hash(vec2 p) {
   return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
 }
@@ -111,70 +92,55 @@ void main() {
   vec2 p = uv * 2.0 - 1.0;
   p.x *= aspect;
 
-  // Offset focal vinyl/acoustic core slightly right in ambient stage so left copy breathes
-  vec2 center = vec2(uAmbient > 0.5 ? 0.28 * aspect : 0.0, 0.0);
+  // Position vinyl orbit cleanly to the right in ambient stage so editorial copy stays calm
+  vec2 center = vec2(uAmbient > 0.5 ? 0.42 * aspect : 0.0, 0.0);
   vec2 d = p - center;
   float r = length(d);
   float angle = atan(d.y, d.x);
 
   float t = iTime;
-  float speed = mix(0.65, 2.25, uEnergy) + uPointerEnergy * 0.4;
-  float harmonics = mix(2.0, 6.0, uEnergy);
+  float spin = t * mix(0.28, 0.95, uEnergy);
 
-  // Subtle concentric acoustic vinyl grooves & harmonic standing rings
-  float ringFreq = mix(18.0, 32.0, uTone);
-  float grooveWarp = 0.018 * sin(angle * floor(harmonics) + t * speed * 1.3)
-                   + 0.012 * cos(angle * 3.0 - t * speed * 0.9);
-  float ringWave = sin((r + grooveWarp) * ringFreq - t * speed * 2.1);
-  float ringMask = smoothstep(0.55, 0.99, ringWave) * exp(-r * 1.45) * smoothstep(0.06, 0.24, r);
+  // Fine vinyl grooves modulated gently by harmonic tone
+  float grooveDensity = mix(54.0, 86.0, uTone);
+  float harmonicBend = 0.008 * uEnergy * sin(angle * 3.0 - spin * 2.0)
+                     + 0.005 * cos(angle * 5.0 + spin * 1.4);
+  float groove = sin((r + harmonicBend) * grooveDensity - spin * 1.6);
+  float discMask = smoothstep(0.08, 0.14, r) * (1.0 - smoothstep(0.62, 0.88, r));
+  float grooveLines = smoothstep(0.72, 0.99, groove) * discMask;
 
-  // Traveling acoustic shockwave when mood switches or user pulses
-  float shockR = (1.0 - uPulse) * 1.65;
-  float shockRing = exp(-pow((r - shockR) * 9.5, 2.0)) * uPulse * 0.85;
+  // Soft brushed anisotropic vinyl reflection rotating across the disc
+  float sheenAngle = angle - spin * 0.45;
+  float sheen = pow(max(0.0, cos(sheenAngle * 2.0)), 6.0) * discMask;
 
-  // Multi-band Lorentzian harmonic soundwave ribbons across the stage
-  vec3 waveAccum = vec3(0.0);
-  float xEnv = exp(-pow((p.x - center.x * 0.65) * 0.62, 2.0));
-  for (int i = 0; i < 5; i++) {
-    float fi = float(i);
-    float phase = fi * 0.85;
-    float amp = (0.11 + 0.16 * uEnergy + 0.06 * uPointerEnergy + 0.08 * uPulse) * xEnv;
-    float freq = 1.6 + fi * 0.55 + uTone * 1.25;
-    float yWave = amp * sin(p.x * freq + t * speed * (1.0 + fi * 0.14) + phase)
-                + amp * 0.38 * cos(p.x * (freq * 1.9) - t * speed * 0.8 + fi);
-    float dist = abs(p.y - yWave);
-    float thickness = mix(0.008, 0.018, uTone) * (1.0 + 0.35 * uPulse);
-    float glow = thickness / (dist + 0.0065);
+  // Thin crisp outer orbital ring & inner label halo
+  float outerRing = exp(-pow((r - 0.64) * 58.0, 2.0));
+  float innerRing = exp(-pow((r - 0.21) * 64.0, 2.0));
 
-    vec3 bandCol = fi < 2.0 ? mix(uCol0, uCol1, fi * 0.5) : mix(uCol1, uCol2, (fi - 2.0) / 2.5);
-    waveAccum += bandCol * glow * (0.28 + 0.08 * sin(t * 1.7 + fi));
-  }
+  // Expanding acoustic pulse ring on mood change
+  float shockR = 0.16 + (1.0 - uPulse) * 0.95;
+  float shockRing = exp(-pow((r - shockR) * 18.0, 2.0)) * uPulse * 0.55;
 
-  // Pointer interactive harmonic ripple
-  vec2 ptr = (uPointer * 2.0 - 1.0);
+  // Subtle ambient velvet glow matching active mood
+  float coreGlow = exp(-pow(r * 1.95, 2.0)) * (0.28 + 0.14 * uEnergy + 0.24 * uPulse);
+  float outerGlow = exp(-pow(r * 0.92, 2.0)) * 0.16;
+
+  // Pointer gentle warmth
+  vec2 ptr = uPointer * 2.0 - 1.0;
   ptr.x *= aspect;
-  float ptrDist = length(p - ptr);
-  float ptrRipple = exp(-ptrDist * 4.5) * (0.25 + 0.75 * uPointerEnergy)
-                  * (0.5 + 0.5 * sin(ptrDist * 28.0 - t * 6.0));
+  float ptrGlow = exp(-length(p - ptr) * 3.8) * (0.12 + 0.28 * uPointerEnergy);
 
-  // Core luminous acoustic orb
-  float coreGlow = exp(-pow(r * 2.4, 2.0)) * (0.38 + 0.16 * uEnergy + 0.42 * uPulse);
-  float haloGlow = exp(-pow(r * 1.05, 2.0)) * 0.24;
+  vec3 col = uCol0 * coreGlow
+           + uCol2 * outerGlow
+           + mix(uCol0, uCol1, 0.5) * grooveLines * (0.16 + 0.12 * uEnergy)
+           + mix(uCol1, vec3(1.0), 0.35) * sheen * 0.16
+           + mix(uCol0, vec3(1.0), 0.5) * (outerRing * 0.22 + innerRing * 0.28 + shockRing)
+           + uCol1 * ptrGlow;
 
-  vec3 ringCol = mix(uCol1, uCol2, 0.5 + 0.5 * sin(angle * 2.0 + t));
-  vec3 col = waveAccum
-           + ringCol * ringMask * (0.34 + 0.35 * uEnergy)
-           + uCol0 * coreGlow
-           + uCol2 * haloGlow
-           + mix(uCol0, vec3(1.0), 0.45) * shockRing
-           + uCol1 * ptrRipple * 0.45;
+  vec3 softCol = col / (1.0 + col * 0.65);
+  col = mix(col * 0.95, softCol * 0.82, uAmbient);
 
-  // Soft tone-mapping so ambient foreground text remains 100% crisp
-  vec3 softCol = col / (1.0 + col * 0.78);
-  col = mix(col * 0.88, softCol * 0.72, uAmbient);
-
-  // Subtle film grain + #05070C obsidian bed
-  float grain = (hash(gl_FragCoord.xy + fract(t) * 100.0) - 0.5) * 0.014;
+  float grain = (hash(gl_FragCoord.xy + fract(t) * 80.0) - 0.5) * 0.012;
   vec3 baseObsidian = vec3(0.020, 0.027, 0.047);
   vec3 outCol = clamp(baseObsidian + col + grain, 0.0, 1.0);
 
@@ -194,13 +160,9 @@ export const MellowMoodCanvas: React.FC<MellowMoodCanvasProps> = ({
   pulseBoost = 0,
   interactive = true,
   ambient = false,
-  signatureCycle = false,
   className = '',
 }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const typeWrapRef = useRef<HTMLDivElement | null>(null);
-  const letterRefs = useRef<(HTMLSpanElement | null)[]>([]);
-
   const initialPreset = MELLOW_MOOD_PRESETS.find((m) => m.id === moodId) || MELLOW_MOOD_PRESETS[0];
 
   const stateRef = useRef({
@@ -255,9 +217,6 @@ export const MellowMoodCanvas: React.FC<MellowMoodCanvasProps> = ({
       const s = gl.createShader(type)!;
       gl.shaderSource(s, src);
       gl.compileShader(s);
-      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
-        console.error('Mellow shader compile error:', gl.getShaderInfoLog(s));
-      }
       return s;
     };
 
@@ -325,7 +284,6 @@ export const MellowMoodCanvas: React.FC<MellowMoodCanvasProps> = ({
 
     const startTime = performance.now();
     let raf = 0;
-    const smooth = (x: number) => x * x * (3 - 2 * x);
 
     const frame = (now: number) => {
       raf = requestAnimationFrame(frame);
@@ -341,26 +299,6 @@ export const MellowMoodCanvas: React.FC<MellowMoodCanvasProps> = ({
         for (let k = 0; k < 3; k++) {
           st.curCol[c][k] += (st.targetCol[c][k] - st.curCol[c][k]) * 0.055;
         }
-      }
-
-      if (signatureCycle && typeWrapRef.current) {
-        const phase = t % 9.5;
-        let wordAlpha = 0;
-        if (phase >= 1.8 && phase < 5.6) {
-          wordAlpha = smooth(Math.min(1, (phase - 1.8) / 0.5));
-        } else if (phase >= 5.6 && phase < 7.0) {
-          wordAlpha = Math.max(0, 1 - smooth((phase - 5.6) / 1.4));
-        }
-        typeWrapRef.current.style.opacity = String(wordAlpha * 0.85);
-        letterRefs.current.forEach((el, i) => {
-          if (!el) return;
-          const appear = smooth(Math.max(0, Math.min(1, (phase - (2.0 + i * 0.18)) / 0.35)));
-          const fadeOut = phase >= 5.6 ? Math.max(0, 1 - smooth((phase - 5.6) / 1.2)) : 1;
-          const op = appear * fadeOut;
-          el.style.opacity = String(op);
-          el.style.transform = `translateY(${(1 - appear) * 14}px) scale(${0.88 + 0.12 * appear})`;
-          el.style.filter = `blur(${(1 - op) * 7}px)`;
-        });
       }
 
       gl.uniform2f(uni.iResolution, canvas.width, canvas.height);
@@ -384,30 +322,15 @@ export const MellowMoodCanvas: React.FC<MellowMoodCanvasProps> = ({
       ro.disconnect();
       window.removeEventListener('pointermove', onPointerMove);
     };
-  }, [interactive, ambient, signatureCycle]);
+  }, [interactive, ambient]);
 
   return (
     <div className={`aurora-wave-wrap ${className}`}>
       <canvas
         ref={canvasRef}
         className="aurora-wave-canvas"
-        aria-label="Mellow Hybrid RAG acoustic resonance WebGL visualization"
+        aria-label="Mellow acoustic vinyl resonance visual"
       />
-      {signatureCycle && (
-        <div ref={typeWrapRef} className="aurora-ribbon-type" aria-hidden="true">
-          {['M', 'E', 'L', 'L', 'O', 'W'].map((ch, idx) => (
-            <span
-              key={idx}
-              ref={(el) => {
-                letterRefs.current[idx] = el;
-              }}
-              className="aurora-ribbon-ch"
-            >
-              {ch}
-            </span>
-          ))}
-        </div>
-      )}
     </div>
   );
 };

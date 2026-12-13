@@ -322,7 +322,6 @@ export const SelectedWork: React.FC<{ motionOff: boolean }> = ({ motionOff }) =>
               >
                 <MellowMoodCanvas
                   ambient
-                  signatureCycle
                   moodId={mellowMoodId}
                 />
               </div>
@@ -335,7 +334,6 @@ export const SelectedWork: React.FC<{ motionOff: boolean }> = ({ motionOff }) =>
               >
                 <CardioTelemetryCanvas
                   ambient
-                  signatureCycle
                   modeId={cardioModeId}
                 />
               </div>
@@ -427,43 +425,41 @@ export const SelectedWork: React.FC<{ motionOff: boolean }> = ({ motionOff }) =>
                 )}
 
                 {currentProject.id === 'mellow' && (
-                  <div className="w-aurora-bar">
-                    <span className="w-aurora-hint">
-                      MOOD HARMONICS · CLICK TO MODULATE ENERGY × TONE
-                    </span>
-                    <div className="w-aurora-pills" role="group" aria-label="Mellow mood resonance presets">
+                  <div className="w-editorial-dial">
+                    <div className="w-dial-tabs" role="group" aria-label="Mellow mood presets">
                       {MELLOW_MOOD_PRESETS.map((preset) => (
                         <button
                           key={preset.id}
                           type="button"
-                          className={`aurora-spec-pill ${mellowMoodId === preset.id ? 'active' : ''}`}
+                          className={`w-dial-tab ${mellowMoodId === preset.id ? 'active' : ''}`}
                           onClick={() => setMellowMoodId(preset.id)}
-                          title={`${preset.name} — ${preset.subtitle}`}
                         >
                           {preset.name}
                         </button>
                       ))}
                     </div>
+                    <div className="w-dial-note">
+                      {MELLOW_MOOD_PRESETS.find((m) => m.id === mellowMoodId)?.promptSample}
+                    </div>
                   </div>
                 )}
 
                 {currentProject.id === 'cardiometrics' && (
-                  <div className="w-aurora-bar">
-                    <span className="w-aurora-hint">
-                      12-LEAD ECG TELEMETRY · CLICK TO INSPECT MORPHOLOGY
-                    </span>
-                    <div className="w-aurora-pills" role="group" aria-label="CardioMetrics clinical rhythm modes">
+                  <div className="w-editorial-dial">
+                    <div className="w-dial-tabs" role="group" aria-label="CardioMetrics clinical views">
                       {CARDIO_MODE_PRESETS.map((preset) => (
                         <button
                           key={preset.id}
                           type="button"
-                          className={`aurora-spec-pill ${cardioModeId === preset.id ? 'active' : ''}`}
+                          className={`w-dial-tab ${cardioModeId === preset.id ? 'active' : ''}`}
                           onClick={() => setCardioModeId(preset.id)}
-                          title={`${preset.name} — ${preset.subtitle}`}
                         >
                           {preset.name}
                         </button>
                       ))}
+                    </div>
+                    <div className="w-dial-note">
+                      {CARDIO_MODE_PRESETS.find((c) => c.id === cardioModeId)?.subtitle}
                     </div>
                   </div>
                 )}
@@ -493,8 +489,8 @@ export const SelectedWork: React.FC<{ motionOff: boolean }> = ({ motionOff }) =>
           <div className="w-list-head">
             <span className="label">SELECTED WORK</span>
             <p className="w-list-lead">
-              Applied AI engineering spanning Aurora multimodal agents, Mellow hybrid RAG music
-              discovery, and CardioMetrics zero-hallucination clinical diagnostics.
+              Three AI systems built from scratch: a multimodal companion, a mood-first music
+              finder, and a medical report reader that never guesses.
             </p>
           </div>
 

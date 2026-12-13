@@ -2586,6 +2586,532 @@ html.still .statement .w {
   }
 }
 
+/* Editorial Dial Controls for Mellow & CardioMetrics on Selected Work */
+.w-editorial-dial {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 6px;
+  max-width: 560px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.w-dial-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 8px;
+}
+
+.w-dial-tab {
+  position: relative;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding-bottom: 6px;
+  transition: color 0.25s var(--ease);
+}
+
+.w-dial-tab::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -9px;
+  height: 1.5px;
+  background: #F4F6FA;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.3s var(--ease);
+}
+
+.w-dial-tab:hover,
+.w-dial-tab.active {
+  color: #F4F6FA;
+}
+
+.w-dial-tab.active::after {
+  transform: scaleX(1);
+}
+
+.w-dial-note {
+  font-size: 12px;
+  letter-spacing: 0.03em;
+  color: rgba(244, 246, 250, 0.72);
+}
+
+/* Unique Case Study Studio Frame (Mellow & CardioMetrics) */
+.cs-studio-card {
+  margin-top: clamp(28px, 5vh, 48px);
+  border: 1px solid var(--line);
+  background: rgba(8, 11, 20, 0.78);
+  border-radius: 6px;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.cs-studio-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 18px 24px;
+  border-bottom: 1px solid var(--line);
+}
+
+.cs-studio-head .w-dial-tabs {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.cs-studio-head .w-dial-tab::after {
+  bottom: -4px;
+}
+
+/* Mellow — Vinyl Sleeve + Interactive 2D XY Mood Pad */
+.cs-mellow-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+}
+
+.cs-mellow-vinyl-pane {
+  padding: clamp(24px, 3.5vw, 40px);
+  border-right: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.cs-vinyl-frame {
+  position: relative;
+  width: min(290px, 68vw);
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+}
+
+.cs-vinyl-spindle {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: #05070C;
+  border: 1px solid rgba(244, 246, 250, 0.45);
+  box-shadow: 0 0 0 8px rgba(244, 246, 250, 0.08);
+  pointer-events: none;
+}
+
+.cs-mellow-prompt-box {
+  width: 100%;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.cs-mellow-prompt-k {
+  display: block;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+
+.cs-mellow-prompt-v {
+  margin: 0;
+  font-size: 15px;
+  color: #F4F6FA;
+  line-height: 1.45;
+}
+
+.cs-mellow-pad-pane {
+  padding: clamp(24px, 3.5vw, 40px);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.cs-pad-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.cs-pad-coords {
+  color: #F4F6FA;
+  font-variant-numeric: tabular-nums;
+}
+
+.cs-xy-pad {
+  position: relative;
+  width: 100%;
+  height: clamp(230px, 30vh, 290px);
+  border: 1px solid var(--line-strong);
+  border-radius: 4px;
+  background:
+    linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    radial-gradient(circle at 50% 50%, rgba(250, 36, 60, 0.09), rgba(5, 7, 12, 0.65));
+  background-size: 25% 25%, 25% 25%, 100% 100%;
+  cursor: crosshair;
+  touch-action: none;
+  overflow: hidden;
+}
+
+.cs-xy-axis {
+  position: absolute;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  color: rgba(244, 246, 250, 0.45);
+  pointer-events: none;
+}
+
+.cs-xy-top { top: 10px; left: 50%; transform: translateX(-50%); }
+.cs-xy-bottom { bottom: 10px; left: 50%; transform: translateX(-50%); }
+.cs-xy-left { left: 12px; top: 50%; transform: translateY(-50%); }
+.cs-xy-right { right: 12px; top: 50%; transform: translateY(-50%); }
+
+.cs-xy-crosshair-x {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: rgba(244, 246, 250, 0.16);
+  pointer-events: none;
+}
+
+.cs-xy-crosshair-y {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: rgba(244, 246, 250, 0.16);
+  pointer-events: none;
+}
+
+.cs-xy-dot {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #F4F6FA;
+  border: 2px solid #05070C;
+  box-shadow: 0 0 0 6px rgba(250, 36, 60, 0.28);
+  transform: translate(-50%, 50%);
+  pointer-events: none;
+  transition: box-shadow 0.2s var(--ease);
+}
+
+.cs-pad-caption {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+/* CardioMetrics — Dual-Mode Workbench & Senior Companion */
+.cs-mode-switch {
+  display: inline-flex;
+  border: 1px solid var(--line-strong);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.cs-mode-btn {
+  padding: 8px 16px;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  transition: background 0.25s var(--ease), color 0.25s var(--ease);
+}
+
+.cs-mode-btn.active {
+  background: #F4F6FA;
+  color: #05070C;
+}
+
+.cs-ecg-strip {
+  position: relative;
+  height: 180px;
+  border-bottom: 1px solid var(--line);
+  overflow: hidden;
+}
+
+.cs-ecg-bar {
+  position: absolute;
+  left: 20px;
+  right: 20px;
+  bottom: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.cs-ecg-status {
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(244, 246, 250, 0.8);
+}
+
+.cs-ecg-bar .w-dial-tabs {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.cs-ecg-bar .w-dial-tab::after {
+  bottom: -4px;
+}
+
+.cs-cardio-split {
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+}
+
+.cs-evidence-doc {
+  padding: clamp(20px, 3vw, 32px);
+  border-right: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.cs-evidence-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  color: var(--muted);
+}
+
+.cs-evidence-text {
+  margin: 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13px;
+  line-height: 1.75;
+  color: rgba(244, 246, 250, 0.78);
+}
+
+.cs-hl {
+  background: rgba(46, 145, 104, 0.28);
+  color: #A7F3D0;
+  border-bottom: 1.5px solid #2E9168;
+  padding: 2px 4px;
+  border-radius: 2px;
+  transition: background 0.25s var(--ease);
+}
+
+.cs-evidence-foot {
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.cs-evidence-foot strong {
+  color: #F4F6FA;
+  font-weight: 500;
+}
+
+.cs-biomarker-list {
+  padding: clamp(20px, 3vw, 32px);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.cs-bio-row {
+  text-align: left;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: border-color 0.25s var(--ease), background 0.25s var(--ease);
+}
+
+.cs-bio-row:hover,
+.cs-bio-row.active {
+  border-color: rgba(244, 246, 250, 0.55);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.cs-bio-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.cs-bio-name {
+  font-size: 13px;
+  font-weight: 500;
+  color: #F4F6FA;
+}
+
+.cs-bio-val {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.cs-bio-val.normal { color: #6EE7B7; }
+.cs-bio-val.attention { color: #FBBF24; }
+
+.cs-bio-track {
+  position: relative;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.cs-bio-normal {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: rgba(46, 145, 104, 0.28);
+  border-left: 1px solid rgba(110, 231, 183, 0.6);
+  border-right: 1px solid rgba(110, 231, 183, 0.6);
+}
+
+.cs-bio-pin {
+  position: absolute;
+  top: -3px;
+  width: 3px;
+  height: 12px;
+  border-radius: 2px;
+  transform: translateX(-50%);
+}
+
+.cs-bio-pin.normal { background: #6EE7B7; }
+.cs-bio-pin.attention { background: #FBBF24; }
+
+/* Senior Companion Warm Cream Mode Preview */
+.cs-senior-card {
+  padding: clamp(24px, 4vw, 44px);
+  background: #FAF7F2;
+  color: #1C1917;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.cs-senior-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.cs-senior-badge {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: #1F5E3B;
+  background: #ECF7F0;
+  padding: 6px 12px;
+  border-radius: 999px;
+}
+
+.cs-read-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
+  background: #1C1917;
+  color: #FAF7F2;
+  font-size: 13px;
+  font-weight: 500;
+  transition: opacity 0.2s ease;
+}
+
+.cs-read-btn.active {
+  background: #1F5E3B;
+}
+
+.cs-senior-lead {
+  margin: 0;
+  font-size: clamp(20px, 2.2vw, 25px);
+  line-height: 1.5;
+  color: #1C1917;
+  padding: 14px 18px;
+  border-left: 3px solid #1F5E3B;
+  background: rgba(31, 94, 59, 0.05);
+  transition: background 0.3s ease;
+}
+
+.cs-senior-lead.speaking {
+  background: rgba(31, 94, 59, 0.14);
+}
+
+.cs-senior-cols {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+
+.cs-senior-box {
+  padding: 18px 20px;
+  border-radius: 8px;
+  border: 1px solid rgba(28, 25, 23, 0.14);
+}
+
+.cs-senior-box.good { background: #ECF7F0; }
+.cs-senior-box.ask { background: #FEF8EC; }
+
+.cs-senior-box h4 {
+  margin: 0 0 8px;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #1C1917;
+}
+
+.cs-senior-box p {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.55;
+  color: #292524;
+}
+
+@media (max-width: 860px) {
+  .cs-mellow-grid,
+  .cs-cardio-split,
+  .cs-senior-cols {
+    grid-template-columns: 1fr;
+  }
+  .cs-mellow-vinyl-pane,
+  .cs-evidence-doc {
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+}
+
 .cs-loop-cell {
   padding: 16px 12px;
   border-right: 1px solid var(--line);

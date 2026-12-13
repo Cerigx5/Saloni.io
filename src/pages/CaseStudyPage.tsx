@@ -1,6 +1,6 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { Lock } from 'lucide-react';
+import { Lock, Volume2 } from 'lucide-react';
 import { PROJECTS } from '../data/portfolio';
 import { AURORA_SPECIALISTS, AuroraWaveCanvas } from '../components/AuroraWaveCanvas';
 import { MELLOW_MOOD_PRESETS, MellowMoodCanvas } from '../components/MellowMoodCanvas';
@@ -18,38 +18,74 @@ const AURORA_LOOP_PHASES = [
   { num: '07', name: 'LEARN', note: 'Memory & rules' },
 ];
 
-const MELLOW_RAG_PHASES = [
-  { num: '01', name: 'NLU INTENT', note: '10 moods + negation scope' },
-  { num: '02', name: 'BGE DENSE', note: 'ChromaDB semantic index' },
-  { num: '03', name: 'BM25 SPARSE', note: 'Exact title & lyric lexical' },
-  { num: '04', name: 'RRF FUSION', note: '2D Energy × Tone scoring' },
-  { num: '05', name: 'CURATE', note: 'Gemini / deterministic + Audius' },
-];
+interface GroundedBiomarker {
+  id: string;
+  label: string;
+  valueText: string;
+  status: 'normal' | 'attention';
+  fillPct: number;
+  normalStart: number;
+  normalEnd: number;
+  spanText: string;
+}
 
-const CARDIO_CLINICAL_PHASES = [
-  { num: '01', name: 'INGEST & OCR', note: 'PDF · TXT · JSON · 12-Lead ECG' },
-  { num: '02', name: 'ENTITY & OOD', note: 'Unit norm + negation + guardrail' },
-  { num: '03', name: 'ML + PRIORS', note: 'TF-IDF + 29-dim Bio + ACC/AHA' },
-  { num: '04', name: 'VERBATIM SPANS', note: 'Exact [start, end] evidence' },
-  { num: '05', name: 'CALM COMPANION', note: 'WCAG AAA 70+ plain-English RAG' },
+const CARDIO_BIOMARKERS: GroundedBiomarker[] = [
+  {
+    id: 'lvef',
+    label: 'Left Ventricular EF',
+    valueText: '32% · Reduced',
+    status: 'attention',
+    fillPct: 32,
+    normalStart: 50,
+    normalEnd: 75,
+    spanText: 'LVEF 0.32 (32%)',
+  },
+  {
+    id: 'troponin',
+    label: 'Troponin I (Normalized)',
+    valueText: '0.01 ng/mL · Normal',
+    status: 'normal',
+    fillPct: 14,
+    normalStart: 0,
+    normalEnd: 35,
+    spanText: 'Troponin I: 10 ng/L',
+  },
+  {
+    id: 'bnp',
+    label: 'BNP Biomarker',
+    valueText: '640 pg/mL · Elevated',
+    status: 'attention',
+    fillPct: 72,
+    normalStart: 0,
+    normalEnd: 28,
+    spanText: 'BNP: 640 pg/mL',
+  },
 ];
 
 export const CaseStudyPage: React.FC<{ motionOff: boolean }> = ({ motionOff }) => {
   const { slug } = useParams<{ slug: string }>();
+
+  // Aurora state
   const [activeSpec, setActiveSpec] = useState('allrounder');
+  const [auroraPulse, setAuroraPulse] = useState(0);
+
+  // Mellow state
   const [activeMood, setActiveMood] = useState('romantic');
-  const [mellowEnergy, setMellowEnergy] = useState(38);
-  const [mellowTone, setMellowTone] = useState(62);
+  const [mellowEnergy, setMellowEnergy] = useState(34);
+  const [mellowTone, setMellowTone] = useState(58);
+  const [mellowPulse, setMellowPulse] = useState(0);
+  const padRef = useRef<HTMLDivElement | null>(null);
+  const draggingPadRef = useRef(false);
+
+  // CardioMetrics state
+  const [cardioView, setCardioView] = useState<'clinician' | 'senior'>('clinician');
   const [activeCardioMode, setActiveCardioMode] = useState('normal');
-  const [pulseBoost, setPulseBoost] = useState(0);
+  const [activeBiomarkerId, setActiveBiomarkerId] = useState('lvef');
+  const [readingAloud, setReadingAloud] = useState(false);
 
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [slug]);
-
-  const triggerPulse = () => {
-    setPulseBoost((prev) => prev + 1);
-  };
 
   const selectMoodPreset = (presetId: string) => {
     setActiveMood(presetId);
@@ -58,6 +94,17 @@ export const CaseStudyPage: React.FC<{ motionOff: boolean }> = ({ motionOff }) =
       setMellowEnergy(Math.round(found.energy * 100));
       setMellowTone(Math.round(found.tone * 100));
     }
+    setMellowPulse((p) => p + 1);
+  };
+
+  const updateFromPad = (clientX: number, clientY: number) => {
+    const el = padRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const x = Math.min(1, Math.max(0, (clientX - rect.left) / Math.max(1, rect.width)));
+    const y = Math.min(1, Math.max(0, 1 - (clientY - rect.top) / Math.max(1, rect.height)));
+    setMellowEnergy(Math.round(5 + x * 90));
+    setMellowTone(Math.round(5 + y * 90));
   };
 
   const caseStudies = PROJECTS.filter((p) => !p.isPlayground);
@@ -71,43 +118,20 @@ export const CaseStudyPage: React.FC<{ motionOff: boolean }> = ({ motionOff }) =
 
   const activeSpecObj = AURORA_SPECIALISTS.find((s) => s.id === activeSpec);
   const activeMoodObj = MELLOW_MOOD_PRESETS.find((m) => m.id === activeMood);
-  const activeCardioObj = CARDIO_MODE_PRESETS.find((c) => c.id === activeCardioMode);
-
-  const clearStraySelection = () => {
-    window.getSelection()?.removeAllRanges();
-  };
+  const activeBiomarker = CARDIO_BIOMARKERS.find((b) => b.id === activeBiomarkerId) || CARDIO_BIOMARKERS[0];
 
   return (
     <main className="cs-page cs-dark">
-      {!motionOff && (
+      {/* Only Aurora carries its signature ambient background wave */}
+      {project.id === 'aurora' && !motionOff && (
         <div className="cs-aurora-bg" aria-hidden="true">
-          {project.id === 'aurora' && (
-            <AuroraWaveCanvas
-              ambient
-              solarEmerge
-              signatureCycle
-              specialistId={activeSpec}
-              energyBoost={pulseBoost > 0 ? 1 : 0}
-            />
-          )}
-          {project.id === 'mellow' && (
-            <MellowMoodCanvas
-              ambient
-              signatureCycle
-              moodId={activeMood}
-              energyOverride={mellowEnergy / 100}
-              toneOverride={mellowTone / 100}
-              pulseBoost={pulseBoost}
-            />
-          )}
-          {project.id === 'cardiometrics' && (
-            <CardioTelemetryCanvas
-              ambient
-              signatureCycle
-              modeId={activeCardioMode}
-              scanPulse={pulseBoost}
-            />
-          )}
+          <AuroraWaveCanvas
+            ambient
+            solarEmerge
+            signatureCycle
+            specialistId={activeSpec}
+            energyBoost={auroraPulse}
+          />
         </div>
       )}
 
@@ -116,7 +140,7 @@ export const CaseStudyPage: React.FC<{ motionOff: boolean }> = ({ motionOff }) =
           <div className="cs-hero-actions">
             <PillButton label="← ALL PROJECTS" to="/" />
             {project.githubUrl && (
-              <PillButton label="VIEW ON GITHUB" suffix="↗" href={project.githubUrl} external />
+              <PillButton label="GITHUB REPO" suffix="↗" href={project.githubUrl} external />
             )}
           </div>
 
@@ -141,7 +165,7 @@ export const CaseStudyPage: React.FC<{ motionOff: boolean }> = ({ motionOff }) =
               <div className="cs-meta-v">{project.year}</div>
             </div>
             <div className="cs-meta-cell">
-              <div className="cs-meta-k">STACK / FOCUS</div>
+              <div className="cs-meta-k">FOCUS</div>
               <div className="cs-meta-v">{project.services.join(' · ')}</div>
             </div>
           </div>
@@ -156,14 +180,13 @@ export const CaseStudyPage: React.FC<{ motionOff: boolean }> = ({ motionOff }) =
             )}
           </div>
 
+          {/* ----------------------------------------------------------------
+              01 / AURORA — Signature WebGL Lorentzian Stage
+             ---------------------------------------------------------------- */}
           {project.id === 'aurora' && !motionOff ? (
             <div className="cs-aurora-wrap">
               <div className="cs-hero-img cs-aurora-stage">
-                <AuroraWaveCanvas
-                  solarEmerge
-                  specialistId={activeSpec}
-                  energyBoost={pulseBoost > 0 ? 1 : 0}
-                />
+                <AuroraWaveCanvas solarEmerge specialistId={activeSpec} energyBoost={auroraPulse} />
                 <div className="cs-aurora-hud">
                   <span className="cs-aurora-tag">
                     LIVE WEBGL LORENTZIAN WAVE · {activeSpecObj?.name.toUpperCase()} ({activeSpecObj?.title.toUpperCase()})
@@ -171,7 +194,10 @@ export const CaseStudyPage: React.FC<{ motionOff: boolean }> = ({ motionOff }) =
                   <button
                     type="button"
                     className="aurora-spec-pill active"
-                    onClick={triggerPulse}
+                    onClick={() => {
+                      setAuroraPulse(1);
+                      setTimeout(() => setAuroraPulse(0), 1300);
+                    }}
                   >
                     FLEX SIGNAL PULSE
                   </button>
@@ -206,141 +232,253 @@ export const CaseStudyPage: React.FC<{ motionOff: boolean }> = ({ motionOff }) =
               </div>
             </div>
           ) : project.id === 'mellow' && !motionOff ? (
-            <div className="cs-aurora-wrap">
-              <div className="cs-hero-img cs-aurora-stage">
-                <MellowMoodCanvas
-                  moodId={activeMood}
-                  energyOverride={mellowEnergy / 100}
-                  toneOverride={mellowTone / 100}
-                  pulseBoost={pulseBoost}
-                />
-                <div className="cs-aurora-hud">
-                  <span className="cs-aurora-tag">
-                    LIVE ACOUSTIC RESONANCE · {activeMoodObj?.name.toUpperCase()} ({mellowEnergy}E / {mellowTone}T)
-                  </span>
-                  <button
-                    type="button"
-                    className="aurora-spec-pill active"
-                    onClick={triggerPulse}
-                  >
-                    PULSE HARMONICS
-                  </button>
-                </div>
-              </div>
-
-              <div className="cs-aurora-controls">
-                <span className="label">MOOD &amp; 2D TUNER</span>
-                <div className="w-aurora-pills" role="group" aria-label="Mellow mood presets">
+            /* ----------------------------------------------------------------
+               02 / MELLOW — Clean Studio Vinyl & Interactive 2D Mood Pad
+               ---------------------------------------------------------------- */
+            <div className="cs-studio-card">
+              <div className="cs-studio-head">
+                <span className="label">INTERACTIVE MOOD STUDIO</span>
+                <div className="w-dial-tabs" role="group" aria-label="Mellow mood presets">
                   {MELLOW_MOOD_PRESETS.map((preset) => (
                     <button
                       key={preset.id}
                       type="button"
-                      className={`aurora-spec-pill ${activeMood === preset.id ? 'active' : ''}`}
+                      className={`w-dial-tab ${activeMood === preset.id ? 'active' : ''}`}
                       onClick={() => selectMoodPreset(preset.id)}
                     >
-                      <span>{preset.name}</span>
-                      <span className="aurora-spec-sub">{preset.subtitle.split('·')[0].trim()}</span>
+                      {preset.name}
                     </button>
                   ))}
                 </div>
               </div>
 
-              <div className="cs-tuner-bar" aria-label="Mellow continuous Energy and Tone sliders">
-                <label className="cs-tuner-field">
-                  <span className="cs-tuner-lbl">
-                    <span>ENERGY (CALM ↔ HYPE)</span>
-                    <strong>{mellowEnergy}%</strong>
-                  </span>
-                  <input
-                    type="range"
-                    min={5}
-                    max={98}
-                    value={mellowEnergy}
-                    onPointerDown={clearStraySelection}
-                    onChange={(e) => {
-                      clearStraySelection();
-                      setMellowEnergy(Number(e.target.value));
-                    }}
-                    className="cs-tuner-slider"
-                  />
-                </label>
-                <label className="cs-tuner-field">
-                  <span className="cs-tuner-lbl">
-                    <span>TONE (MOODY ↔ BRIGHT)</span>
-                    <strong>{mellowTone}%</strong>
-                  </span>
-                  <input
-                    type="range"
-                    min={5}
-                    max={98}
-                    value={mellowTone}
-                    onPointerDown={clearStraySelection}
-                    onChange={(e) => {
-                      clearStraySelection();
-                      setMellowTone(Number(e.target.value));
-                    }}
-                    className="cs-tuner-slider"
-                  />
-                </label>
-              </div>
-
-              <div className="cs-loop-strip cs-loop-strip--5" aria-label="Mellow 5-stage hybrid RAG pipeline">
-                {MELLOW_RAG_PHASES.map((ph) => (
-                  <div key={ph.num} className="cs-loop-cell">
-                    <span className="cs-loop-num">{ph.num}</span>
-                    <span className="cs-loop-name">{ph.name}</span>
-                    <span className="cs-loop-note">{ph.note}</span>
+              <div className="cs-mellow-grid">
+                {/* Left: Clean Vinyl Acoustic Disc */}
+                <div className="cs-mellow-vinyl-pane">
+                  <div className="cs-vinyl-frame">
+                    <MellowMoodCanvas
+                      moodId={activeMood}
+                      energyOverride={mellowEnergy / 100}
+                      toneOverride={mellowTone / 100}
+                      pulseBoost={mellowPulse}
+                    />
+                    <div className="cs-vinyl-spindle" aria-hidden="true" />
                   </div>
-                ))}
+                  <div className="cs-mellow-prompt-box">
+                    <span className="cs-mellow-prompt-k">EXAMPLE PROMPT</span>
+                    <p className="cs-mellow-prompt-v">{activeMoodObj?.promptSample}</p>
+                  </div>
+                </div>
+
+                {/* Right: Tactile 2D XY Mood Pad */}
+                <div className="cs-mellow-pad-pane">
+                  <div className="cs-pad-header">
+                    <span>DRAG TO TUNE THE VIBE</span>
+                    <span className="cs-pad-coords">
+                      ENERGY {mellowEnergy}% · TONE {mellowTone}%
+                    </span>
+                  </div>
+
+                  <div
+                    ref={padRef}
+                    className="cs-xy-pad"
+                    role="slider"
+                    aria-label="2D Energy and Tone tuner pad"
+                    aria-valuetext={`Energy ${mellowEnergy}%, Tone ${mellowTone}%`}
+                    tabIndex={0}
+                    onPointerDown={(e) => {
+                      draggingPadRef.current = true;
+                      e.currentTarget.setPointerCapture(e.pointerId);
+                      window.getSelection()?.removeAllRanges();
+                      updateFromPad(e.clientX, e.clientY);
+                    }}
+                    onPointerMove={(e) => {
+                      if (draggingPadRef.current) updateFromPad(e.clientX, e.clientY);
+                    }}
+                    onPointerUp={(e) => {
+                      draggingPadRef.current = false;
+                      e.currentTarget.releasePointerCapture(e.pointerId);
+                    }}
+                  >
+                    <span className="cs-xy-axis cs-xy-top">BRIGHT</span>
+                    <span className="cs-xy-axis cs-xy-bottom">MOODY</span>
+                    <span className="cs-xy-axis cs-xy-left">CALM</span>
+                    <span className="cs-xy-axis cs-xy-right">HYPE</span>
+                    <div
+                      className="cs-xy-crosshair-x"
+                      style={{ bottom: `${mellowTone}%` }}
+                      aria-hidden="true"
+                    />
+                    <div
+                      className="cs-xy-crosshair-y"
+                      style={{ left: `${mellowEnergy}%` }}
+                      aria-hidden="true"
+                    />
+                    <div
+                      className="cs-xy-dot"
+                      style={{ left: `${mellowEnergy}%`, bottom: `${mellowTone}%` }}
+                      aria-hidden="true"
+                    />
+                  </div>
+
+                  <p className="cs-pad-caption">
+                    Moving horizontally shifts tempo and energy; moving vertically shifts emotional brightness.
+                  </p>
+                </div>
               </div>
             </div>
           ) : project.id === 'cardiometrics' && !motionOff ? (
-            <div className="cs-aurora-wrap">
-              <div className="cs-hero-img cs-aurora-stage">
-                <CardioTelemetryCanvas
-                  modeId={activeCardioMode}
-                  scanPulse={pulseBoost}
-                />
-                <div className="cs-aurora-hud">
-                  <span className="cs-aurora-tag">
-                    LIVE 12-LEAD ECG TELEMETRY · {activeCardioObj?.name.toUpperCase()} ({activeCardioObj?.subtitle.toUpperCase()})
-                  </span>
+            /* ----------------------------------------------------------------
+               03 / CARDIOMETRICS — Dual-Mode Clinical & Senior Workbench
+               ---------------------------------------------------------------- */
+            <div className="cs-studio-card">
+              <div className="cs-studio-head">
+                <span className="label">DUAL-MODE WORKBENCH PREVIEW</span>
+                <div className="cs-mode-switch" role="tablist" aria-label="CardioMetrics audience modes">
                   <button
                     type="button"
-                    className="aurora-spec-pill active"
-                    onClick={triggerPulse}
+                    role="tab"
+                    aria-selected={cardioView === 'clinician'}
+                    className={`cs-mode-btn ${cardioView === 'clinician' ? 'active' : ''}`}
+                    onClick={() => {
+                      setCardioView('clinician');
+                      if (activeCardioMode === 'companion') setActiveCardioMode('normal');
+                    }}
                   >
-                    TRIGGER R-PEAK SCAN
+                    Clinician Workbench
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={cardioView === 'senior'}
+                    className={`cs-mode-btn ${cardioView === 'senior' ? 'active' : ''}`}
+                    onClick={() => {
+                      setCardioView('senior');
+                      setActiveCardioMode('companion');
+                    }}
+                  >
+                    Senior Companion (70+)
                   </button>
                 </div>
               </div>
 
-              <div className="cs-aurora-controls">
-                <span className="label">CLINICAL MORPHOLOGY</span>
-                <div className="w-aurora-pills" role="group" aria-label="CardioMetrics rhythm modes">
-                  {CARDIO_MODE_PRESETS.map((preset) => (
-                    <button
-                      key={preset.id}
-                      type="button"
-                      className={`aurora-spec-pill ${activeCardioMode === preset.id ? 'active' : ''}`}
-                      onClick={() => setActiveCardioMode(preset.id)}
-                    >
-                      <span>{preset.name}</span>
-                      <span className="aurora-spec-sub">{preset.bpm} BPM</span>
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div className="cs-loop-strip cs-loop-strip--5" aria-label="CardioMetrics 5-stage clinical pipeline">
-                {CARDIO_CLINICAL_PHASES.map((ph) => (
-                  <div key={ph.num} className="cs-loop-cell">
-                    <span className="cs-loop-num">{ph.num}</span>
-                    <span className="cs-loop-name">{ph.name}</span>
-                    <span className="cs-loop-note">{ph.note}</span>
+              {cardioView === 'clinician' ? (
+                <div className="cs-cardio-body">
+                  {/* Top: Clean ECG Strip */}
+                  <div className="cs-ecg-strip">
+                    <CardioTelemetryCanvas modeId={activeCardioMode} />
+                    <div className="cs-ecg-bar">
+                      <span className="cs-ecg-status">
+                        {CARDIO_MODE_PRESETS.find((c) => c.id === activeCardioMode)?.subtitle}
+                      </span>
+                      <div className="w-dial-tabs">
+                        {CARDIO_MODE_PRESETS.filter((c) => c.id !== 'companion').map((preset) => (
+                          <button
+                            key={preset.id}
+                            type="button"
+                            className={`w-dial-tab ${activeCardioMode === preset.id ? 'active' : ''}`}
+                            onClick={() => setActiveCardioMode(preset.id)}
+                          >
+                            {preset.name}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
                   </div>
-                ))}
-              </div>
+
+                  {/* Bottom: Source Evidence Highlight + Biomarker Bars */}
+                  <div className="cs-cardio-split">
+                    <div className="cs-evidence-doc">
+                      <div className="cs-evidence-head">
+                        <span>SOURCE REPORT EXCERPT</span>
+                        <span>EXACT LINE GROUNDING</span>
+                      </div>
+                      <p className="cs-evidence-text">
+                        ECHOCARDIOGRAM &amp; LABS —{' '}
+                        <span className={activeBiomarkerId === 'lvef' ? 'cs-hl' : ''}>
+                          LVEF 0.32 (32%)
+                        </span>{' '}
+                        with mild global hypokinesis.{' '}
+                        <span className={activeBiomarkerId === 'troponin' ? 'cs-hl' : ''}>
+                          Troponin I: 10 ng/L
+                        </span>{' '}
+                        (normalized to 0.01 ng/mL).{' '}
+                        <span className={activeBiomarkerId === 'bnp' ? 'cs-hl' : ''}>
+                          BNP: 640 pg/mL
+                        </span>
+                        . Patient reports no chest pain or acute distress.
+                      </p>
+                      <div className="cs-evidence-foot">
+                        Selected finding verified at verbatim span: <strong>“{activeBiomarker.spanText}”</strong>
+                      </div>
+                    </div>
+
+                    <div className="cs-biomarker-list">
+                      <div className="cs-evidence-head">
+                        <span>CLICK FINDING TO TRACE SOURCE</span>
+                        <span>RANGE</span>
+                      </div>
+                      {CARDIO_BIOMARKERS.map((bio) => (
+                        <button
+                          key={bio.id}
+                          type="button"
+                          className={`cs-bio-row ${activeBiomarkerId === bio.id ? 'active' : ''}`}
+                          onClick={() => setActiveBiomarkerId(bio.id)}
+                        >
+                          <div className="cs-bio-top">
+                            <span className="cs-bio-name">{bio.label}</span>
+                            <span className={`cs-bio-val ${bio.status}`}>{bio.valueText}</span>
+                          </div>
+                          <div className="cs-bio-track" aria-hidden="true">
+                            <div
+                              className="cs-bio-normal"
+                              style={{
+                                left: `${bio.normalStart}%`,
+                                width: `${bio.normalEnd - bio.normalStart}%`,
+                              }}
+                            />
+                            <div
+                              className={`cs-bio-pin ${bio.status}`}
+                              style={{ left: `${bio.fillPct}%` }}
+                            />
+                          </div>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                /* Senior Companion (70+) Warm Calm High-Contrast Preview */
+                <div className="cs-senior-card">
+                  <div className="cs-senior-top">
+                    <span className="cs-senior-badge">CALM SUMMARY · HIGH CONTRAST (70+)</span>
+                    <button
+                      type="button"
+                      className={`cs-read-btn ${readingAloud ? 'active' : ''}`}
+                      onClick={() => setReadingAloud((v) => !v)}
+                    >
+                      <Volume2 size={16} />
+                      <span>{readingAloud ? 'Reading Aloud…' : 'Read Aloud'}</span>
+                    </button>
+                  </div>
+
+                  <p className={`cs-senior-lead ${readingAloud ? 'speaking' : ''}`}>
+                    Your heart muscle is pumping a little softer than usual (32%), while your
+                    Troponin blood test looks completely calm and normal.
+                  </p>
+
+                  <div className="cs-senior-cols">
+                    <div className="cs-senior-box good">
+                      <h4>What Looks Good</h4>
+                      <p>Troponin I is 0.01 ng/mL (normal), showing no sign of sudden heart strain.</p>
+                    </div>
+                    <div className="cs-senior-box ask">
+                      <h4>Questions For Your Doctor</h4>
+                      <p>“Should we adjust any daily medicines to help my heart pumping strength?”</p>
+                    </div>
+                  </div>
+                </div>
+              )}
             </div>
           ) : (
             <div className="cs-hero-img">
